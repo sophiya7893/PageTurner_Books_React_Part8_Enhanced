@@ -1,0 +1,139 @@
+
+{% extends "base.html" %}
+
+{% block title %}
+Shared Wishlist - PageTurner Books
+{% endblock %}
+
+{% block content %}
+
+<section class="shared-wishlist-page">
+
+    <div class="shared-wishlist-container">
+
+        <!-- HEADER -->
+        <header class="shared-wishlist-header">
+
+            <span class="page-eyebrow">
+                PAGETURNER BOOKS
+            </span>
+
+            <h1>❤️ Shared Wishlist</h1>
+
+            <p>
+                Someone has shared their favourite books with you.
+                Explore their collection below.
+            </p>
+
+            <span class="shared-readonly-badge">
+                <span>🔒</span>
+                Read-only collection
+            </span>
+
+        </header>
+
+
+        <!-- BOOK COLLECTION -->
+        <div class="shared-wishlist-content">
+
+            <div class="shared-wishlist-title">
+                <div>
+                    <h2>Favourite Books</h2>
+                    <p>Discover these selected books.</p>
+                </div>
+
+                <span class="shared-book-count">
+                    {{ books|length }} Books
+                </span>
+            </div>
+
+
+            <div class="feature-book-grid">
+
+                {% for book in books %}
+
+                    <article class="feature-card">
+
+                        <div class="shared-book-icon">
+                            📖
+                        </div>
+
+                        <div class="shared-book-details">
+
+                            <h2>
+                                <a href="{{ url_for(
+                                    'shop.book_detail',
+                                    book_id=book.id
+                                ) }}">
+                                    {{ book.title }}
+                                </a>
+                            </h2>
+
+                            <p class="shared-book-author">
+                                By {{ book.author }}
+                            </p>
+
+                            <strong class="shared-book-price">
+                                {{ book.price_paise|money }}
+                            </strong>
+
+                            <a
+                                href="{{ url_for(
+                                    'shop.book_detail',
+                                    book_id=book.id
+                                ) }}"
+                                class="shared-view-book-btn"
+                            >
+                                View Book →
+                            </a>
+
+                        </div>
+
+                    </article>
+
+                {% else %}
+
+                    <div class="shared-empty-state">
+
+                        <div>📚</div>
+
+                        <h2>This wishlist is currently empty</h2>
+
+                        <p>
+                            There are no books available in this
+                            shared collection yet.
+                        </p>
+
+                        <a href="{{ url_for('shop.home') }}"
+                           class="shared-view-book-btn">
+                            Explore Books
+                        </a>
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+
+        <!-- FOOTER -->
+        <div class="shared-wishlist-footer">
+
+            <p>
+                Discover your next favourite book with
+                <strong>PageTurner Books.</strong>
+            </p>
+
+            <a href="{{ url_for('shop.home') }}">
+                Browse All Books →
+            </a>
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}

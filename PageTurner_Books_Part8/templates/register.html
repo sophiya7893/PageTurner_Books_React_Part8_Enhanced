@@ -1,0 +1,179 @@
+
+{% extends "base.html" %}
+
+{% block title %}Create Account - PageTurner Books{% endblock %}
+
+{% block content %}
+
+<section class="register-page">
+    <div class="register-wrapper">
+
+        <!-- Left side: Welcome section -->
+        <div class="register-welcome">
+            <div class="welcome-content">
+                <span class="register-brand">PAGETURNER BOOKS</span>
+
+                <div class="welcome-icon">📚</div>
+
+                <h1>A New Chapter<br>Starts Here.</h1>
+
+                <p>
+                    Discover amazing stories, explore new ideas,
+                    and build your personal library with PageTurner Books.
+                </p>
+
+                <div class="welcome-features">
+                    <div>✓ Explore thousands of books</div>
+                    <div>✓ Save your favourite collections</div>
+                    <div>✓ Enjoy a personalized reading experience</div>
+                </div>
+            </div>
+
+            <div class="welcome-footer">
+                Your next favourite book is waiting for you.
+            </div>
+        </div>
+
+        <!-- Right side: Registration form -->
+        <div class="register-form-panel">
+
+            <div class="register-heading">
+                <span class="register-tag">JOIN OUR COMMUNITY</span>
+                <h2>Create Account</h2>
+                <p>Enter your details to get started.</p>
+            </div>
+
+            <form
+                method="POST"
+                action="{{ url_for('shop.register') }}"
+                class="register-form"
+            >
+
+                <!-- CSRF -->
+                <input
+                    type="hidden"
+                    name="csrf_token"
+                    value="{{ csrf_token() }}"
+                >
+
+                <!-- Full Name -->
+                <div class="register-field">
+                    <label for="name">Full Name</label>
+
+                    <input
+                        type="text"
+                        id="name"
+                        name="name"
+                        minlength="2"
+                        required
+                        placeholder="Enter your full name"
+                        value="{{ request.form.get('name', '') }}"
+                        autocomplete="name"
+                    >
+                </div>
+
+                <!-- Email -->
+                <div class="register-field">
+                    <label for="email">Email Address</label>
+
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        required
+                        placeholder="Enter your email address"
+                        value="{{ request.form.get('email', '') }}"
+                        autocomplete="email"
+                    >
+                </div>
+
+                <!-- Password -->
+                <div class="register-field">
+                    <label for="password">Password</label>
+
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        minlength="8"
+                        required
+                        placeholder="Create a strong password"
+                        autocomplete="new-password"
+                        data-password-strength
+                    >
+
+                    <small>Use at least 8 characters.</small>
+
+                    <div class="password-strength" aria-live="polite">
+                        <span class="password-strength-track">
+                            <i id="password-strength-bar"></i>
+                        </span>
+                        <b id="password-strength-label">
+                            Password strength
+                        </b>
+                    </div>
+
+                    <label class="register-show-password">
+                        <input
+                            type="checkbox"
+                            class="show-password-toggle"
+                            data-target="password"
+                        >
+                        <span>Show password</span>
+                    </label>
+                </div>
+
+                <!-- Confirm Password -->
+                <div class="register-field">
+                    <label for="confirm_password">
+                        Confirm Password
+                    </label>
+
+                    <input
+                        type="password"
+                        id="confirm_password"
+                        name="confirm_password"
+                        minlength="8"
+                        required
+                        placeholder="Re-enter your password"
+                        autocomplete="new-password"
+                    >
+
+                    <small
+                        id="password-match-hint"
+                        class="password-match-hint"
+                        aria-live="polite"
+                    ></small>
+
+                    <label class="register-show-password">
+                        <input
+                            type="checkbox"
+                            class="show-password-toggle"
+                            data-target="confirm_password"
+                        >
+                        <span>Show password</span>
+                    </label>
+                </div>
+
+                <!-- Submit -->
+                <button type="submit" class="register-submit">
+                    Create My Account
+                    <span>→</span>
+                </button>
+
+            </form>
+
+            <div class="register-login">
+                Already have an account?
+                <a href="{{ url_for('auth.login') }}">Login here</a>
+            </div>
+
+            <div class="register-security">
+                🔒 Your account information is protected.
+            </div>
+
+        </div>
+    </div>
+</section>
+
+{% endblock %}

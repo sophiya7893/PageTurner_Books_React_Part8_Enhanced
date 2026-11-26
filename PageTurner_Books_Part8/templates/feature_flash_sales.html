@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Flash Sales | PageTurner Books{% endblock %}
+{% block content %}
+<section class="feature-page"><div class="feature-heading"><p class="feature-eyebrow">ADMIN TOOLS</p><h1>Flash Sales</h1><p>Set a temporary price lower than the regular price. Leave start or end blank for an open-ended sale.</p></div>
+ <a href="{{ url_for('admin.admin_dashboard') }}"
+           class="back-dashboard-btn">
+            <span>←</span>
+            Back to Dashboard
+        </a>
+<form method="post" class="feature-form"><input type="hidden" name="_csrf_token" value="{{ csrf_token() }}"><label>Book<select name="book_id" required>{% for book in books %}<option value="{{ book.id }}">{{ book.title }} — regular {{ book.price_paise|money }}{% if book.sale_price_paise is not none %} · current sale {{ book.sale_price_paise|money }}{% endif %}</option>{% endfor %}</select></label><label>Sale price (Rs)<input type="number" name="sale_price_rupees" min="0" step="0.01" required></label><label>Start date and time<input type="datetime-local" name="sale_start"></label><label>End date and time<input type="datetime-local" name="sale_end"></label><button type="submit" class="shop-btn shop-btn-primary">Save flash sale</button></form>
+<h2>Current sale settings</h2><div class="feature-list">{% for book in books %}{% if book.sale_price_paise is not none %}<div class="feature-list-row"><div><strong>{{ book.title }}</strong><p>Regular: {{ book.price_paise|money }} · Sale: {{ book.sale_price_paise|money }}</p><small>{{ book.sale_start or 'Start: immediately' }} — {{ book.sale_end or 'No end date' }}</small></div></div>{% endif %}{% endfor %}</div></section>
+{% endblock %}

@@ -1,0 +1,137 @@
+
+{% extends "base.html" %}
+
+{% block title %}Review Report Moderation - PageTurner Books{% endblock %}
+
+{% block content %}
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/review_moderation.css') }}">
+
+<section class="moderation-page">
+    <div class="moderation-container">
+
+        <header class="moderation-header">
+            <div>
+                <span class="moderation-label">PAGETURNER BOOKS / ADMIN</span>
+                <h1>Review Report Moderation</h1>
+                <p>Manage customer-reported book reviews and maintain a trusted community.</p>
+            </div>
+
+            <a href="{{ url_for('admin.admin_dashboard') }}"
+               class="back-button">
+                ← Dashboard
+            </a>
+        </header>
+
+        <div class="moderation-summary">
+            <div class="summary-card">
+                <span>Pending Reports</span>
+                <strong>{{ reports|length }}</strong>
+            </div>
+
+            <div class="summary-card">
+                <span>Moderation Status</span>
+                <strong>Needs Attention</strong>
+            </div>
+        </div>
+
+        <div class="moderation-section">
+            <div class="section-heading">
+                <div>
+                    <h2>Reported Reviews</h2>
+                    <p>Check each report before taking action.</p>
+                </div>
+                <span class="report-count">
+                    {{ reports|length }} Pending
+                </span>
+            </div>
+
+            {% if reports %}
+                <div class="report-list">
+
+                    {% for report in reports %}
+                    <article class="report-card">
+
+                        <div class="report-top">
+                            <div>
+                                <span class="report-id">
+                                    REPORT #{{ report.report_id }}
+                                </span>
+                                <h3>{{ report.book_title }}</h3>
+                            </div>
+
+                            <span class="pending-badge">
+                                {{ report.report_status|capitalize }}
+                            </span>
+                        </div>
+
+                        <div class="review-details">
+                            <div>
+                                <span class="detail-label">Reviewer</span>
+                                <strong>{{ report.name }}</strong>
+                            </div>
+
+                            <div>
+                                <span class="detail-label">Rating</span>
+                                <strong>{{ report.rating }}/5 ★</strong>
+                            </div>
+
+                            <div>
+                                <span class="detail-label">Reported On</span>
+                                <strong>{{ report.reported_at }}</strong>
+                            </div>
+                        </div>
+
+                        <div class="review-message">
+                            <span class="detail-label">Customer Review</span>
+                            <p>{{ report.comment }}</p>
+                        </div>
+
+                        <div class="report-reason">
+                            <span class="detail-label">Reason for Report</span>
+                            <p>{{ report.reason }}</p>
+                        </div>
+
+                        <div class="moderation-actions">
+
+                            <form method="POST"
+                                  action="{{ url_for('features.moderate_review', report_id=report.report_id) }}"
+                                  onsubmit="return confirm('Keep this review visible?');">
+
+                                <input type="hidden" name="decision" value="kept">
+
+                                <button type="submit" class="keep-button">
+                                    ✓ Keep Review
+                                </button>
+                            </form>
+
+                            <form method="POST"
+                                  action="{{ url_for('features.moderate_review', report_id=report.report_id) }}"
+                                  onsubmit="return confirm('Hide this review?');">
+
+                                <input type="hidden" name="decision" value="hidden">
+
+                                <button type="submit" class="hide-button">
+                                    ✕ Hide Review
+                                </button>
+                            </form>
+
+                        </div>
+
+                    </article>
+                    {% endfor %}
+
+                </div>
+
+            {% else %}
+                <div class="empty-reports">
+                    <div class="empty-icon">✓</div>
+                    <h3>No Pending Reports</h3>
+                    <p>There are currently no customer-reported reviews waiting for moderation.</p>
+                </div>
+            {% endif %}
+        </div>
+
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,287 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Pricing Rules | PageTurner Books{% endblock %}
+
+{% block content %}
+
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='style.css') }}">
+
+<section class="pricing-page">
+
+    <div class="pricing-container">
+
+        <!-- Header -->
+        <header class="pricing-header">
+
+            <div class="pricing-header-content">
+                <span class="pricing-eyebrow">PAGETURNER BOOKS / ADMIN TOOLS</span>
+
+                <h1>Pricing Rules</h1>
+
+                <p>
+                    Create smart pricing strategies, special book offers,
+                    and category-based discounts for your customers.
+                </p>
+            </div>
+
+            <div class="pricing-header-icon">🏷️</div>
+
+        </header>
+
+        <!-- Back to Dashboard -->
+        <div class="pricing-top-actions">
+            <a href="{{ url_for('admin.admin_dashboard') }}"
+               class="pricing-back-button">
+                <span>←</span> Back to Dashboard
+            </a>
+        </div>
+
+        <!-- Information Cards -->
+        <div class="pricing-summary">
+
+            <div class="pricing-summary-card">
+                <div class="pricing-icon">⚙️</div>
+                <div>
+                    <span>Total Pricing Rules</span>
+                    <h2>{{ rows|length }}</h2>
+                </div>
+            </div>
+
+            <div class="pricing-summary-card">
+                <div class="pricing-icon">🎁</div>
+                <div>
+                    <span>Available Rule Types</span>
+                    <h2>02</h2>
+                </div>
+            </div>
+
+            <div class="pricing-summary-card">
+                <div class="pricing-icon">📊</div>
+                <div>
+                    <span>Rule Processing</span>
+                    <h2>Priority Based</h2>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Main Content -->
+        <div class="pricing-content">
+
+            <!-- Create Pricing Rule -->
+            <div class="pricing-form-card">
+
+                <div class="pricing-section-heading">
+
+                    <div class="pricing-heading-icon">＋</div>
+
+                    <div>
+                        <h2>Create Pricing Rule</h2>
+                        <p>Configure a new discount or promotional offer.</p>
+                    </div>
+
+                </div>
+
+                <form method="post" class="pricing-form">
+
+                    <input type="hidden"
+                           name="csrf_token"
+                           value="{{ csrf_token() }}">
+
+                    <div class="pricing-field">
+                        <label for="rule-type">Pricing Rule Type</label>
+
+                        <select name="type" id="rule-type" required>
+                            <option value="buy_x_get_y">Buy X Get Y Free</option>
+                            <option value="category_percent">Category Percentage Discount</option>
+                        </select>
+
+                        <small>
+                            Select the type of pricing strategy you want to create.
+                        </small>
+                    </div>
+
+                    <div class="pricing-field">
+                        <label for="rule-target">Book ID or Category</label>
+
+                        <input
+                            type="text"
+                            id="rule-target"
+                            name="book_or_category"
+                            placeholder="Example: 12 or Fiction"
+                            required>
+
+                        <small>
+                            Enter a book ID for a book-specific rule or a category name.
+                        </small>
+                    </div>
+
+                    <div class="pricing-field">
+                        <label for="rule-value">Rule Value</label>
+
+                        <input
+                            type="text"
+                            id="rule-value"
+                            name="value"
+                            placeholder="Example: 2:1 or 10"
+                            required>
+
+                        <small>
+                            Buy X Get Y: use a value such as 2:1.
+                            Category Discount: enter a percentage such as 10.
+                        </small>
+                    </div>
+
+                    <div class="pricing-field">
+                        <label for="rule-priority">Priority</label>
+
+                        <input
+                            type="number"
+                            id="rule-priority"
+                            name="priority"
+                            value="100"
+                            required>
+
+                        <small>
+                            Lower priority numbers are processed first.
+                        </small>
+                    </div>
+
+                    <button type="submit" class="pricing-submit-button">
+                        <span>＋</span> Add Pricing Rule
+                    </button>
+
+                </form>
+
+            </div>
+
+            <!-- Side Information -->
+            <aside class="pricing-side-panel">
+
+                <div class="pricing-tip-card">
+
+                    <span class="tip-icon">💡</span>
+
+                    <h3>Pricing Rule Guide</h3>
+
+                    <div class="tip-item">
+                        <strong>Buy X Get Y Free</strong>
+                        <p>Example: 2:1 means buy two eligible books and get one free.</p>
+                    </div>
+
+                    <div class="tip-item">
+                        <strong>Category Discount</strong>
+                        <p>Example: 10 means a 10% discount for the specified category.</p>
+                    </div>
+
+                    <div class="tip-item">
+                        <strong>Priority</strong>
+                        <p>Rules are processed in ascending priority order.</p>
+                    </div>
+
+                </div>
+
+                <div class="pricing-note-card">
+                    <span>📚</span>
+                    <p>
+                        Smart pricing makes book collections more attractive
+                        and helps customers discover great offers.
+                    </p>
+                    <small>PageTurner Books</small>
+                </div>
+
+            </aside>
+
+        </div>
+
+        <!-- Existing Rules -->
+        <section class="existing-pricing-section">
+
+            <div class="existing-pricing-heading">
+
+                <div>
+                    <span class="pricing-eyebrow">PRICING MANAGEMENT</span>
+                    <h2>Existing Pricing Rules</h2>
+                    <p>View your configured promotional pricing strategies.</p>
+                </div>
+
+                <span class="pricing-count">
+                    {{ rows|length }} Rules
+                </span>
+
+            </div>
+
+            <div class="pricing-table-wrapper">
+
+                <table class="pricing-table">
+
+                    <thead>
+                        <tr>
+                            <th>Priority</th>
+                            <th>Rule Type</th>
+                            <th>Book / Category</th>
+                            <th>Rule Value</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for r in rows %}
+
+                        <tr>
+                            <td>
+                                <span class="priority-badge">
+                                    {{ r.priority }}
+                                </span>
+                            </td>
+
+                            <td>
+                                {% if r.type == 'buy_x_get_y' %}
+                                    <span class="rule-type buy-rule">
+                                        🎁 Buy X Get Y
+                                    </span>
+                                {% else %}
+                                    <span class="rule-type discount-rule">
+                                        🏷️ Category Discount
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <td class="target-cell">
+                                {{ r.book_or_category }}
+                            </td>
+
+                            <td>
+                                <strong class="rule-value">
+                                    {{ r.value }}
+                                </strong>
+                            </td>
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="4" class="empty-pricing">
+                                <span>📋</span>
+                                <h3>No Pricing Rules Yet</h3>
+                                <p>Create your first pricing rule using the form above.</p>
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </div>
+
+</section>
+
+{% endblock %}

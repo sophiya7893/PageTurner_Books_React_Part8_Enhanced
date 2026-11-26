@@ -1,0 +1,160 @@
+
+{% extends "base.html" %}
+
+{% block title %}Contact Us | PageTurner Books{% endblock %}
+
+{% block content %}
+
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/contact.css') }}">
+
+<section class="contact-page">
+
+    <div class="contact-container">
+
+        <!-- Contact Header -->
+        <header class="contact-header">
+            <span class="contact-eyebrow">WE WOULD LOVE TO HEAR FROM YOU</span>
+
+            <h1>Let's Start a Conversation</h1>
+
+            <p>
+                Have a question, suggestion, or need help with your order?
+                Send us a message. We're happy to help!
+            </p>
+        </header>
+
+        <!-- Contact Content -->
+        <div class="contact-layout">
+
+            <!-- Left Information Section -->
+            <aside class="contact-info">
+
+                <div class="contact-info-content">
+                    <span class="contact-info-label">GET IN TOUCH</span>
+
+                    <h2>Every great story begins with a conversation.</h2>
+
+                    <p>
+                        Your reading experience matters to us.
+                        Share your thoughts, ask questions, or tell us
+                        how we can make PageTurner Books better.
+                    </p>
+
+                    <div class="contact-details">
+
+                        <div class="contact-detail-item">
+                            <span class="contact-detail-icon">📚</span>
+                            <div>
+                                <h3>Book Support</h3>
+                                <p>Questions about books and availability</p>
+                            </div>
+                        </div>
+
+                        <div class="contact-detail-item">
+                            <span class="contact-detail-icon">📦</span>
+                            <div>
+                                <h3>Order Assistance</h3>
+                                <p>Help with orders and deliveries</p>
+                            </div>
+                        </div>
+
+                        <div class="contact-detail-item">
+                            <span class="contact-detail-icon">💬</span>
+                            <div>
+                                <h3>Feedback & Suggestions</h3>
+                                <p>We appreciate your valuable feedback</p>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <div class="contact-book-decoration">
+                    <span>“</span>
+                    <p>
+                        A reader lives a thousand lives before
+                        he dies.
+                    </p>
+                    <small>— George R. R. Martin</small>
+                </div>
+
+            </aside>
+
+            <!-- Right Contact Form -->
+            <div class="contact-form-section">
+
+                <div class="contact-form-heading">
+                    <span class="contact-form-label">CONTACT FORM</span>
+                    <h2>Send Us a Message</h2>
+                    <p>Fill in the details below and we'll receive your message.</p>
+                </div>
+
+                <form method="post" class="contact-form">
+
+                    <input type="hidden"
+                           name="csrf_token"
+                           value="{{ csrf_token() }}">
+
+                    <label for="contact-name">Your Name</label>
+                    <input
+                        type="text"
+                        id="contact-name"
+                        name="name"
+                        placeholder="Enter your full name"
+                        maxlength="120"
+                        autocomplete="name"
+                        required
+                    >
+
+                    <label for="contact-email">Email Address</label>
+                    <input
+                        type="email"
+                        id="contact-email"
+                        name="email"
+                        placeholder="Enter your email address"
+                        maxlength="254"
+                        autocomplete="email"
+                        required
+                    >
+
+                    <label for="contact-message">Your Message</label>
+                    <textarea
+                        id="contact-message"
+                        name="text"
+                        rows="6"
+                        maxlength="5000"
+                        placeholder="Write your message here..."
+                        required
+                    ></textarea>
+
+                    <div class="contact-form-bottom">
+                        <span>✦ We're always happy to hear from you.</span>
+
+                        <button type="submit"
+                                class="contact-submit-button">
+                            Send Message
+                            <span>→</span>
+                        </button>
+                    </div>
+
+                </form>
+
+            </div>
+
+        </div>
+
+        <!-- Bottom Message -->
+        <div class="contact-bottom">
+            <span>📖</span>
+            <p>Thank you for being part of the PageTurner Books community.</p>
+        </div>
+
+    </div>
+
+</section>
+<a href="{{ url_for('shop.home') }}" class="back-home-btn">
+    <span>←</span>
+    Back to Home
+</a>
+{% endblock %}

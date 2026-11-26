@@ -1,0 +1,339 @@
+
+{% extends "base.html" %}
+
+{% block title %}Subscription Management | PageTurner Books{% endblock %}
+
+{% block content %}
+
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='style.css') }}">
+
+<main class="sub-admin-page">
+
+    <!-- HEADER -->
+    <section class="sub-page-header">
+        <div>
+            <span class="sub-eyebrow">PAGETURNER ADMINISTRATION</span>
+            <h1>Subscription Management</h1>
+            <p>Manage recurring book subscriptions and monitor upcoming orders.</p>
+        </div>
+
+        <div class="sub-header-icon">♧</div>
+    </section>
+
+    <!-- FLASH MESSAGES -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="sub-flash-messages">
+                {% for category, message in messages %}
+                    <div class="sub-flash sub-flash-{{ category }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <!-- SUMMARY CARDS -->
+    <section class="sub-stats-grid">
+
+        <article class="sub-stat-card">
+            <div class="sub-stat-icon">♧</div>
+            <span>Total Subscriptions</span>
+            <strong>{{ subscriptions|length }}</strong>
+            <small>All registered subscriptions</small>
+        </article>
+
+        <article class="sub-stat-card">
+            <div class="sub-stat-icon">✓</div>
+            <span>Active Subscriptions</span>
+            <strong>{{ active_count }}</strong>
+            <small>Currently running</small>
+        </article>
+
+        <article class="sub-stat-card">
+            <div class="sub-stat-icon">◷</div>
+            <span>Due Today</span>
+            <strong>{{ due_today_count }}</strong>
+            <small>Scheduled for processing today</small>
+        </article>
+
+        <article class="sub-stat-card">
+            <div class="sub-stat-icon">▤</div>
+            <span>Completed Runs</span>
+            <strong>{{ completed_count }}</strong>
+            <small>Successfully created orders</small>
+        </article>
+
+    </section>
+
+    <!-- PROCESS SUBSCRIPTIONS -->
+    <section class="sub-action-panel">
+
+        <div>
+            <span class="sub-eyebrow">RECURRING ORDER PROCESSING</span>
+
+            <h2>Process Due Subscriptions</h2>
+
+            <p>
+                Generate orders for active subscriptions whose next due date
+                has arrived.
+            </p>
+        </div>
+
+       <form method="POST"
+      action="{{ url_for('advanced.run_subscriptions') }}"
+      onsubmit="return confirm('Run all subscriptions that are due?');">
+
+    <input type="hidden"
+           name="csrf_token"
+           value="{{ csrf_token() }}">
+
+    <button type="submit" class="sub-run-btn">
+        ↻ Run Subscriptions
+    </button>
+
+</form>
+
+    </section>
+
+    <!-- ALL SUBSCRIPTIONS -->
+    <section class="sub-table-section">
+
+        <div class="sub-section-heading">
+
+            <div>
+                <span class="sub-eyebrow">CUSTOMER MEMBERSHIPS</span>
+                <h2>All Subscriptions</h2>
+            </div>
+
+            <span class="sub-record-count">
+                {{ subscriptions|length }} Records
+            </span>
+
+        </div>
+
+        <div class="sub-table-wrapper">
+
+            <table class="sub-table">
+
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Customer</th>
+                        <th>Category</th>
+                        <th>Next Due Date</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for subscription in subscriptions %}
+
+                    <tr>
+
+                        <td>
+                            <span class="sub-id">
+                                #{{ subscription.id }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <div class="sub-customer">
+
+                                <span class="sub-avatar">
+                                    {{ subscription.customer_name[:1]|upper }}
+                                </span>
+
+                                <div>
+                                    <strong>
+                                        {{ subscription.customer_name }}
+                                    </strong>
+
+                                    <small>
+                                        {{ subscription.email }}
+                                    </small>
+                                </div>
+
+                            </div>
+                        </td>
+
+                        <td>
+                            <span class="sub-category">
+                                {{ subscription.category_name }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <span class="sub-date">
+                                {{ subscription.next_due_date }}
+                            </span>
+                        </td>
+
+                        <td>
+
+                            {% if subscription.active %}
+
+                                <span class="sub-status active">
+                                    <i></i> Active
+                                </span>
+
+                            {% else %}
+
+                                <span class="sub-status inactive">
+                                    <i></i> Inactive
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="5">
+
+                            <div class="sub-empty-state">
+                                <span>♧</span>
+
+                                <h3>No subscriptions yet</h3>
+
+                                <p>
+                                    Customer subscriptions will appear here
+                                    when they are created.
+                                </p>
+                            </div>
+
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+    <!-- RECENT SUBSCRIPTION RUNS -->
+    <section class="sub-table-section sub-runs-section">
+
+        <div class="sub-section-heading">
+
+            <div>
+                <span class="sub-eyebrow">PROCESSING HISTORY</span>
+                <h2>Recent Subscription Runs</h2>
+            </div>
+
+            <span class="sub-record-count">
+                {{ recent_runs|length }} Recent Records
+            </span>
+
+        </div>
+
+        <div class="sub-table-wrapper">
+
+            <table class="sub-table">
+
+                <thead>
+                    <tr>
+                        <th>Run ID</th>
+                        <th>Subscription ID</th>
+                        <th>Due Date</th>
+                        <th>Order ID</th>
+                        <th>Result</th>
+                        <th>Reason</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for run in recent_runs %}
+
+                    <tr>
+
+                        <td>
+                            #{{ run.id }}
+                        </td>
+
+                        <td>
+                            #{{ run.subscription_id }}
+                        </td>
+
+                        <td>
+                            {{ run.due_date }}
+                        </td>
+
+                        <td>
+                            {% if run.order_id %}
+                                #{{ run.order_id }}
+                            {% else %}
+                                —
+                            {% endif %}
+                        </td>
+
+                        <td>
+
+                            {% if run.status == 'created' %}
+
+                                <span class="sub-status active">
+                                    <i></i> Created
+                                </span>
+
+                            {% else %}
+
+                                <span class="sub-status inactive">
+                                    <i></i> Skipped
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+                        <td>
+                            {{ run.reason or '—' }}
+                        </td>
+
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="6">
+
+                            <div class="sub-empty-state">
+                                <span>◷</span>
+
+                                <h3>No processing history</h3>
+
+                                <p>
+                                    Subscription runs will appear here
+                                    after processing.
+                                </p>
+                            </div>
+
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+</main>
+<!-- Back to Dashboard -->
+        <a href="{{ url_for('admin.admin_dashboard') }}"
+           class="sales-back-button">
+            <span>←</span> Back to Dashboard
+        </a>
+{% endblock %}

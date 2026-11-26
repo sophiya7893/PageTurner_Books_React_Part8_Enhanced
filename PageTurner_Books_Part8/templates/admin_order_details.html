@@ -1,0 +1,127 @@
+
+{% extends "base.html" %}
+
+{% block title %}
+Order #{{ order["id"] }} - PageTurner Books
+{% endblock %}
+
+{% block content %}
+
+<div class="admin-order-details">
+
+    <div class="details-container">
+
+        <div class="details-header">
+            <div>
+                <span class="details-label">📦 ORDER MANAGEMENT</span>
+                <h1>Order #{{ order["id"] }}</h1>
+                <p>View complete information about this customer order.</p>
+            </div>
+
+            <a href="{{ url_for('admin.admin_orders') }}"
+               class="back-button">
+                ← Back to Orders
+            </a>
+        </div>
+
+        <div class="details-card">
+
+            <div class="details-card-header">
+                <h2>Order Information</h2>
+
+                <span class="order-status">
+                    {{ order["status"] }}
+                </span>
+            </div>
+
+            <div class="details-grid">
+
+                <div class="detail-item">
+                    <span>Order ID</span>
+                    <strong>#{{ order["id"] }}</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Order Date</span>
+                    <strong>{{ order["created_at"] }}</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Customer Name</span>
+                    <strong>{{ order["customer_name"] }}</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Email Address</span>
+                    <strong>{{ order["email"] }}</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Coupon Code</span>
+                    <strong>{{ order["coupon_code"] or "No coupon" }}</strong>
+                </div>
+
+                <div class="detail-item">
+                    <span>Discount</span>
+                    <strong>
+                        {{ order["discount_paise"]|default(0)|money }}
+                    </strong>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="details-card">
+
+            <h2>Order Items</h2>
+
+            {% if items %}
+
+                <div class="order-items-list">
+
+                    {% for item in items %}
+
+                        <div class="order-item">
+                            <div>
+                                <strong>
+                                    Order Item #{{ loop.index }}
+                                </strong>
+
+                                <p>
+                                    Quantity:
+                                    {{ item["quantity"] }}
+                                </p>
+                            </div>
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+            {% else %}
+
+                <p>No order items were found.</p>
+
+            {% endif %}
+
+        </div>
+
+        <div class="details-card total-card">
+
+            <h2>Payment Summary</h2>
+
+            <div class="payment-total">
+                <span>Final Order Total</span>
+
+                <strong>
+                    {{ order["total_paise"]|default(0)|money }}
+                </strong>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

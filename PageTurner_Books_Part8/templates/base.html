@@ -1,0 +1,456 @@
+
+<!DOCTYPE html>
+<html lang="en" id="top">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="PageTurner Books online bookstore">
+
+    <title>{% block title %}PageTurner Books{% endblock %}</title>
+
+    <script>
+        (function () {
+            try {
+                if (localStorage.getItem('pageturner-theme') === 'dark') {
+                    document.documentElement.dataset.theme = 'dark';
+                }
+            } catch (e) {}
+        }());
+    </script>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+          <link rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+
+<body class="{% if request.path.startswith('/admin') %}admin-route{% endif %}">
+    <!-- TOP CONTINUOUS ANNOUNCEMENT BAR -->
+<div class="pt-announcement-bar">
+    <div class="pt-announcement-track">
+
+        <span>📞 Need Help? Call Us: +91 7893171512</span>
+        <span>🔥 FLASH SALE – LIVE NOW! Shop Your Favourite Books</span>
+        <span>❄️ WINTER SALE – COMING SOON!</span>
+        <span>🚚 FREE SHIPPING ON ORDERS ABOVE ₹500</span>
+        <span>🎁 EARN REWARDS  – Earn Points on Every Purchase!</span>
+        <span>📚 Discover Your Next Favourite Book at PageTurner!</span>
+
+        <!-- Duplicate for seamless scrolling -->
+        <span>📞 Need Help? Call Us: +91 7893171512</span>
+        <span>🔥 FLASH SALE – LIVE NOW! Shop Your Favourite Books</span>
+        <span>❄️ WINTER SALE – COMING SOON!</span>
+        <span>🚚 FREE SHIPPING ON ORDERS ABOVE ₹500</span>
+        <span>🎁 EARNREWARDS – Earn Points on Every Purchase!</span>
+        <span>📚 Discover Your Next Favourite Book at PageTurner!</span>
+
+    </div>
+</div>
+
+<header class="site-header">
+    <div class="container nav-container">
+
+        <a href="{{ url_for('shop.home') }}"
+           class="logo"
+           aria-label="PageTurner Books home">
+            <span class="brand-mark">PT</span>
+            <span>PageTurner <strong>Books</strong></span>
+        </a>
+
+        <button type="button"
+                class="mobile-menu-button"
+                id="mobile-menu-button"
+                aria-label="Open navigation"
+                aria-expanded="false">
+            ☰
+        </button>
+
+        <nav class="main-nav" id="main-nav" aria-label="Main navigation">
+
+            {% if request.path.startswith('/admin') %}
+
+                <!-- ADMIN HEADER -->
+                <a href="{{ url_for('shop.home') }}">Home</a>
+
+                <a href="{{ url_for('features.bundles') }}">Bundles</a>
+
+                {% if current_user %}
+                    <a href="{{ url_for('extras.notifications') }}">
+                        🔔 Notifications
+                    </a>
+
+                    <a href="{{ url_for('shop.profile') }}">
+                        Account
+                    </a>
+
+                    {% if current_user['role'] in ['admin', 'staff'] %}
+                        <a href="{{ url_for('admin.admin_dashboard') }}"
+                           class="admin-nav-pill active">
+                            Admin Dashboard
+                        </a>
+                    {% endif %}
+
+                    <form method="POST"
+                          action="{{ url_for('auth.logout') }}"
+                          class="nav-logout-form">
+
+                        <input type="hidden"
+                               name="_csrf_token"
+                               value="{{ csrf_token() }}">
+
+                        <button type="submit"
+                                class="nav-logout-button">
+                            Logout
+                        </button>
+                    </form>
+
+                {% else %}
+                    <a href="{{ url_for('auth.login') }}">
+                        Login
+                    </a>
+                {% endif %}
+
+                <button type="button"
+                        class="theme-toggle"
+                        id="theme-toggle"
+                        aria-label="Toggle dark mode"
+                        aria-pressed="false">
+                    Dark
+                </button>
+
+            {% else %}
+
+                <!-- CUSTOMER HEADER -->
+                <a href="{{ url_for('shop.home') }}"
+                   class="{% if request.path == '/' %}active{% endif %}">
+                    Home
+                </a>
+
+                <a href="{{ url_for('features.bundles') }}"
+                   class="{% if request.path.startswith('/bundles') %}active{% endif %}">
+                    Bundles
+                </a>
+
+                <a href="{{ url_for('shop.faq') }}">FAQ</a>
+
+                <a href="{{ url_for('shop.about') }}">About</a>
+
+                <a href="{{ url_for('extras.contact') }}">Contact</a>
+
+                <a href="{{ url_for('shop.cart') }}"
+                   class="cart-link">
+                    Cart ({{ cart_count }})
+                </a>
+
+                {% if current_user %}
+
+                    <a href="{{ url_for('shop.profile') }}">
+                        Account
+                    </a>
+
+                    <a href="{{ url_for('shop.orders') }}">
+                        Orders
+                    </a>
+
+                    <a href="{{ url_for('shop.wishlist') }}">
+                        ❤️ My Wishlist
+                    </a>
+
+                    <a href="{{ url_for('extras.notifications') }}">
+                        🔔 Notifications
+                    </a>
+
+                    {% if session.get('user_id') %}
+                        <a href="{{ url_for('features.share_wishlist') }}">
+                            ♡ Share Wishlist
+                        </a>
+                    {% endif %}
+
+                    <a href="{{ url_for('features.my_rewards') }}">
+                        ✦ My Rewards
+                    </a>
+
+                    <a href="{{ url_for('extras.devices') }}">
+                        💻 My Devices
+                    </a>
+<a href="{{ url_for('advanced.my_subscriptions') }}"
+   class="nav-link">
+    <i class="fas fa-book-open"></i>
+    My Subscription
+</a>
+
+<a href="{{ url_for('advanced.subscribe') }}">
+    <i class="fas fa-book-open"></i>
+    Subscribe
+</a>
+                    {% if current_user['role'] in ['admin', 'staff'] %}
+                        <a href="{{ url_for('admin.admin_dashboard') }}"
+                           class="admin-nav-pill">
+                            Admin Dashboard
+                        </a>
+                    {% endif %}
+
+                    <a href="{{ url_for('features.delete_account') }}">
+                        🗑️ Delete Account
+                    </a>
+
+                    <form method="POST"
+                          action="{{ url_for('auth.logout') }}"
+                          class="nav-logout-form">
+
+                        <input type="hidden"
+                               name="_csrf_token"
+                               value="{{ csrf_token() }}">
+
+                        <button type="submit"
+                                class="nav-logout-button">
+                            Logout
+                        </button>
+                    </form>
+
+                {% else %}
+
+                    <a href="{{ url_for('auth.login') }}">
+                        User Login
+                    </a>
+
+                    <a href="{{ url_for('shop.register') }}">
+                        Register
+                    </a>
+
+                    <a href="{{ url_for('admin.admin_login') }}"
+                       class="admin-nav-pill">
+                        Admin Login
+                    </a>
+
+                {% endif %}
+<link rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+                <button type="button"
+                        class="theme-toggle"
+                        id="theme-toggle"
+                        aria-label="Toggle dark mode"
+                        aria-pressed="false">
+                    Dark
+                </button>
+
+            {% endif %}
+
+        </nav>
+    </div>
+</header>
+
+<!-- FLASH MESSAGES -->
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+        <div class="container flash-container" aria-live="polite">
+
+            {% for category, message in messages %}
+                <div class="flash-message flash-{{ category }}">
+                    <span>{{ message }}</span>
+
+                    <button type="button"
+                            class="flash-close"
+                            aria-label="Close message">
+                        ×
+                    </button>
+                </div>
+            {% endfor %}
+
+        </div>
+    {% endif %}
+{% endwith %}
+
+<!-- MAIN CONTENT -->
+<main>
+    {% block content %}{% endblock %}
+</main>
+
+<!-- FOOTER -->
+<footer class="site-footer">
+    <div class="footer-container">
+
+        <div class="footer-top">
+
+            <div class="footer-brand">
+                <a href="{{ url_for('shop.home') }}"
+                   class="footer-logo">
+
+                    <span class="brand-mark">PT</span>
+                    PageTurner Books
+                </a>
+
+                <p>
+                    A polished online bookstore for discovering,
+                    saving and ordering your next great read.
+                </p>
+            </div>
+
+            <div class="footer-links">
+
+                <a href="{{ url_for('shop.home') }}">Home</a>
+                <a href="{{ url_for('shop.home') }}#books">Books</a>
+                <a href="{{ url_for('shop.about') }}">About</a>
+                <a href="{{ url_for('shop.cart') }}">Cart</a>
+
+                {% if current_user %}
+                    <a href="{{ url_for('shop.profile') }}">Account</a>
+                    <a href="{{ url_for('shop.wishlist') }}">Wishlist</a>
+                    <a href="{{ url_for('shop.orders') }}">Orders</a>
+                    <a href="{{ url_for('extras.notifications') }}">Notifications</a>
+                    <a href="{{ url_for('extras.devices') }}">My Devices</a>
+                  
+                {% else %}
+                    <a href="{{ url_for('auth.login') }}">Login</a>
+                    <a href="{{ url_for('shop.register') }}">Register</a>
+                {% endif %}
+
+            </div>
+        </div>
+
+        <div class="footer-line"></div>
+
+        <div class="footer-bottom">
+            <span>© {{ current_year }} {{ store_name }}</span>
+            <span>Books for curious minds.</span>
+        </div>
+
+    </div>
+</footer>
+
+<a href="#top"
+   class="back-to-top"
+   aria-label="Back to top">
+    Top ↑
+</a>
+
+<!-- DELETE CONFIRMATION DIALOG -->
+<dialog id="delete-confirm-dialog" class="pt-dialog">
+    <form method="dialog" class="pt-dialog-card">
+        <h2 id="confirm-dialog-title">Delete this book?</h2>
+        <p>This action cannot be undone.</p>
+
+        <div class="pt-dialog-actions">
+            <button value="cancel" class="btn btn-secondary">
+                Cancel
+            </button>
+
+            <button type="button"
+                    id="confirm-delete-action"
+                    class="btn btn-danger">
+                Delete
+            </button>
+        </div>
+    </form>
+</dialog>
+
+<!-- QUICK VIEW DIALOG -->
+<dialog id="quick-view-dialog"
+        class="pt-dialog quick-view-dialog">
+
+    <div class="quick-view-card">
+
+        <button type="button"
+                class="quick-view-close"
+                aria-label="Close quick view">
+            ×
+        </button>
+
+        <img id="quick-view-image"
+             src="{{ url_for('static', filename='images/book-placeholder.svg') }}"
+             alt="Book cover">
+
+        <div>
+            <h2 id="quick-view-title"></h2>
+            <p id="quick-view-author"></p>
+            <strong id="quick-view-price"></strong>
+            <p id="quick-view-description"></p>
+
+            <a id="quick-view-link"
+               class="shop-btn shop-btn-primary"
+               href="#">
+                View book
+            </a>
+        </div>
+    </div>
+</dialog>
+
+<!-- APPLICATION JAVASCRIPT -->
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+
+{% block scripts %}{% endblock %}
+
+<!-- DARK MODE -->
+<script>
+(function () {
+    const button = document.getElementById('theme-toggle');
+
+    if (!button) return;
+
+    function applyTheme(theme) {
+        document.documentElement.dataset.theme = theme;
+        document.documentElement.classList.toggle(
+            'dark',
+            theme === 'dark'
+        );
+
+        button.textContent = theme === 'dark' ? 'Light' : 'Dark';
+
+        button.setAttribute(
+            'aria-pressed',
+            theme === 'dark' ? 'true' : 'false'
+        );
+
+        try {
+            localStorage.setItem('pageturner-theme', theme);
+        } catch (e) {}
+    }
+
+    let initial = 'light';
+
+    try {
+        initial = localStorage.getItem('pageturner-theme') === 'dark'
+            ? 'dark'
+            : 'light';
+    } catch (e) {}
+
+    applyTheme(initial);
+
+    button.addEventListener('click', function () {
+        const currentTheme = document.documentElement.dataset.theme;
+
+        applyTheme(
+            currentTheme === 'dark' ? 'light' : 'dark'
+        );
+    });
+}());
+</script>
+
+<!-- MOBILE NAVIGATION -->
+<script>
+(function () {
+    const menuButton = document.getElementById('mobile-menu-button');
+    const navigation = document.getElementById('main-nav');
+
+    if (!menuButton || !navigation) return;
+
+    menuButton.addEventListener('click', function () {
+        const isOpen = navigation.classList.toggle('is-open');
+
+        menuButton.setAttribute(
+            'aria-expanded',
+            String(isOpen)
+        );
+
+        menuButton.setAttribute(
+            'aria-label',
+            isOpen ? 'Close navigation' : 'Open navigation'
+        );
+
+        menuButton.textContent = isOpen ? '✕' : '☰';
+    });
+}());
+</script>
+
+</body>
+</html>

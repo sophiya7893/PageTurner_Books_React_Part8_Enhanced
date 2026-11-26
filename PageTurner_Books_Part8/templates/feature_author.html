@@ -1,0 +1,3 @@
+{% extends "base.html" %}{% block title %}Books by {{ author }} | PageTurner Books{% endblock %}{% block content %}
+<section class="feature-page"><h1>Books by {{ author }}</h1><p>{{ book_count }} book(s) by this author.</p><div class="feature-book-grid">{% for book in books %}<article class="feature-card"><h2><a href="{{ url_for('shop.book_detail', book_id=book.id) }}">{{ book.title }}</a></h2><p>{{ book.author }}</p><strong>{{ book.price_paise|money }}</strong><p>Rating: {{ '%.1f'|format(book.average_rating|float) }} / 5</p></article>{% endfor %}</div></section>
+{% endblock %}

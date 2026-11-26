@@ -1,0 +1,492 @@
+
+{% extends "base.html" %}
+
+{% block title %}Your Shopping Cart - PageTurner Books{% endblock %}
+
+{% block content %}
+
+<section class="cart-page">
+    <div class="cart-container">
+
+        <!-- PAGE HEADER -->
+        <div class="cart-heading">
+            <div>
+                <span class="cart-eyebrow">YOUR READING COLLECTION</span>
+                <h1>Your Shopping Cart</h1>
+                <p>Your next favourite book is just a step away.</p>
+            </div>
+
+            <div class="cart-heading-icon">🛍️</div>
+        </div>
+
+        {% if items %}
+
+        <div class="cart-layout">
+
+            <!-- CART ITEMS -->
+            <div class="cart-items-section">
+
+                <div class="cart-section-title">
+                    <h2>Shopping Items</h2>
+                    <span>{{ cart_count }} item(s)</span>
+                </div>
+
+                {% for item in items %}
+
+                <article class="cart-item"
+                         data-cart-item
+                         data-price="{{ item['price_paise']|int }}">
+
+                    <a href="{{ url_for('shop.book_detail', book_id=item['id']) }}"
+                       class="cart-book-image">
+
+                        <img
+                            src="{{ url_for('static', filename='images/' ~ item['cover_image']) }}"
+                            alt="{{ item['title'] }}"
+                            loading="lazy"
+                            onerror="this.style.display='none'">
+
+                    </a>
+
+                    <div class="cart-book-info">
+
+                        <h3>
+                            <a href="{{ url_for('shop.book_detail', book_id=item['id']) }}">
+                                {{ item['title'] }}
+                            </a>
+                        </h3>
+
+                        <p class="cart-author">{{ item['author'] }}</p>
+
+                        <strong class="cart-price">
+                            {{ item['price_paise']|money }}
+                        </strong>
+
+                        {% if item['available_stock']|int == 0 %}
+                            <span class="stock-label unavailable">
+                                Currently unavailable
+                            </span>
+                        {% elif item['available_stock']|int < 5 %}
+                            <span class="stock-label">
+                                Only {{ item['available_stock'] }} left
+                            </span>
+                        {% endif %}
+
+                    </div>
+
+                    <!-- UPDATE QUANTITY -->
+                    <form method="POST"
+                          action="{{ url_for('shop.update_cart', book_id=item['id']) }}"
+                          class="cart-quantity-form">
+
+                        <input type="hidden"
+                               name="_csrf_token"
+                               value="{{ csrf_token() }}">
+
+                        <label for="quantity-{{ item['id'] }}">
+                            Quantity
+                        </label>
+
+                        <input
+                            type="number"
+                            id="quantity-{{ item['id'] }}"
+                            name="quantity"
+                            value="{{ item['quantity'] }}"
+                            min="1"
+                            max="{{ item['available_stock'] }}"
+                            data-cart-quantity
+                            required>
+
+                        <div class="quantity-buttons">
+                            <button type="button"
+                                    data-quantity-change="-1">−</button>
+
+                            <button type="button"
+                                    data-quantity-change="1">+</button>
+                        </div>
+
+                        <button type="submit" class="update-cart-btn">
+                            Update
+                        </button>
+
+                    </form>
+
+                    <!-- SUBTOTAL -->
+                    <div class="cart-item-total">
+                        <span>Subtotal</span>
+
+                        <strong>
+                            {{ item['subtotal_paise']|money }}
+                        </strong>
+
+                        {% if item.get('applied_rules') %}
+                            <small>
+                                {{ item['applied_rules']|join(', ') }}
+                            </small>
+                        {% endif %}
+                    </div>
+
+                    <!-- REMOVE -->
+                    <form method="POST"
+                          action="{{ url_for('shop.remove_from_cart', book_id=item['id']) }}"
+                          class="remove-cart-form">
+
+                        <input type="hidden"
+                               name="_csrf_token"
+                               value="{{ csrf_token() }}">
+
+                        <button type="submit" class="remove-cart-btn">
+                            <span>✕</span> Remove
+                        </button>
+
+                    </form>
+
+                </article>
+
+                {% endfor %}
+
+            </div>
+
+            <!-- ORDER SUMMARY -->
+            <aside class="cart-summary">
+
+                <div class="summary-heading">
+                    <span>ORDER DETAILS</span>
+                    <h2>Order Summary</h2>
+                </div>
+
+                <div class="summary-row">
+                    <span>Items</span>
+                    <strong>{{ cart_count }}</strong>
+                </div>
+
+                <!-- COUPON INPUT -->
+                <form method="POST"
+                      action="{{ url_for('shop.apply_coupon') }}"
+                      class="cart-coupon-form">
+
+                    <input type="hidden"
+                           name="_csrf_token"
+                           value="{{ csrf_token() }}">
+
+                    <label for="coupon-code">Have a coupon?</label>
+
+                    <div class="coupon-input-row">
+                        <input
+                            type="text"
+                            id="coupon-code"
+                            name="coupon_code"
+                            value="{{ coupon_code|default('') }}"
+                            placeholder="Enter coupon code">
+
+                        <button type="submit">Apply</button>
+                    </div>
+
+                    {% if coupon_code %}
+                        <button type="submit"
+                                name="remove_coupon"
+                                value="1"
+                                class="remove-coupon-link">
+                            Remove applied coupon
+                        </button>
+                    {% endif %}
+
+                </form>
+
+                <div class="summary-row">
+                    <span>Subtotal</span>
+                    <strong>
+                        {{ subtotal_paise|default(total_paise)|money }}
+                    </strong>
+                </div>
+
+                {% if discount_paise %}
+                <div class="summary-row discount-row">
+                    <span>Coupon Discount</span>
+                    <strong>−{{ discount_paise|money }}</strong>
+                </div>
+                {% endif %}
+
+                <div class="shipping-message">
+                    {% if free_shipping_remaining_paise > 0 %}
+                        Add {{ free_shipping_remaining_paise|money }}
+                        more for free shipping.
+                    {% else %}
+                        🎉 You qualify for free shipping!
+                    {% endif %}
+                </div>
+
+                <div class="summary-row">
+                    <span>Shipping</span>
+                    <strong>{{ shipping_paise|default(0)|money }}</strong>
+                </div>
+
+                <div class="summary-row">
+                    <span>Tax (5%)</span>
+                    <strong>{{ tax_paise|default(0)|money }}</strong>
+                </div>
+
+                <div class="summary-total">
+                    <span>Total Amount</span>
+                    <strong>{{ total_paise|money }}</strong>
+                </div>
+
+                {% if current_user %}
+
+                    <a href="{{ url_for('shop.checkout') }}"
+                       class="checkout-btn">
+                        Proceed to Checkout
+                        <span>→</span>
+                    </a>
+
+                {% else %}
+
+                    <a href="{{ url_for('auth.login') }}"
+                       class="checkout-btn">
+                        Login to Checkout
+                        <span>→</span>
+                    </a>
+
+                    <p class="guest-note">
+                        Your guest cart will be merged with your account after login.
+                    </p>
+
+                {% endif %}
+
+                <a href="{{ url_for('shop.home') }}"
+                   class="continue-shopping">
+                    ← Continue Shopping
+                </a>
+
+            </aside>
+
+        </div>
+
+        {% else %}
+
+        <!-- EMPTY CART -->
+        <div class="empty-cart">
+
+            <div class="empty-cart-icon">📚</div>
+
+            <span>YOUR SHOPPING BAG</span>
+
+            <h2>Your cart is waiting for a good story.</h2>
+
+            <p>
+                Explore our collection and discover books
+                that you will love reading.
+            </p>
+
+            <a href="{{ url_for('shop.home') }}" class="empty-cart-btn">
+                Explore Books →
+            </a>
+
+        </div>
+
+        {% endif %}
+
+
+        <!-- LIVE COUPONS -->
+        <section class="cart-extra-section">
+
+            <div class="extra-section-heading">
+                <div>
+                    <span class="cart-eyebrow">SPECIAL OFFERS</span>
+                    <h2>Live Coupons For You</h2>
+                    <p>Choose a coupon and apply it to your order.</p>
+                </div>
+
+                <span class="offer-heading-icon">🎁</span>
+            </div>
+
+            <div class="live-coupon-grid">
+
+                {% set live_coupons = [
+                    ('WINTER10', 'Winter Special', 'A special offer for your next read.', '❄️'),
+                    ('DIWALI20', 'Diwali Celebration', 'Celebrate with more books and savings.', '🪔'),
+                    ('WELCOME10', 'Welcome Offer', 'A little something for book lovers.', '🎉'),
+                    ('BOOK20', 'Book Lovers Deal', 'Discover your next favourite story.', '📚')
+                ] %}
+
+                {% for code, name, description, emoji in live_coupons %}
+
+                <article class="live-coupon-card">
+
+                    <div class="coupon-card-top">
+                        <span class="coupon-emoji">{{ emoji }}</span>
+                        <span class="coupon-status">AVAILABLE</span>
+                    </div>
+
+                    <h3>{{ name }}</h3>
+
+                    <p>{{ description }}</p>
+
+                    <div class="coupon-code-area">
+                        <strong>{{ code }}</strong>
+
+                        <button type="button"
+                                class="copy-coupon-btn"
+                                data-copy-coupon="{{ code }}">
+                            Copy
+                        </button>
+                    </div>
+
+                    <form method="POST"
+                          action="{{ url_for('shop.apply_coupon') }}">
+
+                        <input type="hidden"
+                               name="_csrf_token"
+                               value="{{ csrf_token() }}">
+
+                        <input type="hidden"
+                               name="coupon_code"
+                               value="{{ code }}">
+
+                        <button type="submit" class="apply-live-coupon">
+                            Apply Coupon →
+                        </button>
+
+                    </form>
+
+                </article>
+
+                {% endfor %}
+
+            </div>
+
+            <p class="coupon-disclaimer">
+                Coupon availability, discount value and eligibility are
+                determined by your store's coupon rules.
+            </p>
+
+        </section>
+
+
+<!-- RECOMMENDED BOOKS -->
+<section class="recommended-section">
+
+    <div class="recommended-heading">
+        <span>MORE TO EXPLORE</span>
+        <h2>Recommended Books</h2>
+        <p>Discover more books you may love reading.</p>
+    </div>
+
+    <div class="recommended-grid">
+
+        <article class="recommended-card">
+            <img src="{{ url_for('static', filename='images/atomic-habits.jpg') }}" alt="Atomic Habits">
+            <div class="recommended-info">
+                <h3>Atomic Habits</h3>
+                <p>James Clear</p>
+                <div class="recommended-rating">★★★★★ <small>4.8/5</small></div>
+                <strong>₹300.00</strong>
+                <a href="{{ url_for('shop.book_detail', book_id=1) }}">Explore Book →</a>
+            </div>
+        </article>
+
+        <article class="recommended-card">
+            <img src="{{ url_for('static', filename='images/deep-work.jpg') }}" alt="Deep Work">
+            <div class="recommended-info">
+                <h3>Deep Work</h3>
+                <p>Cal Newport</p>
+                <div class="recommended-rating">★★★★★ <small>4.7/5</small></div>
+                <strong>₹566.00</strong>
+                <a href="{{ url_for('shop.book_detail', book_id=2) }}">Explore Book →</a>
+            </div>
+        </article>
+
+        <article class="recommended-card">
+            <img src="{{ url_for('static', filename='images/brief-history-of-time.jpg') }}" alt="A Brief History of Time">
+            <div class="recommended-info">
+                <h3>A Brief History of Time</h3>
+                <p>Stephen Hawking</p>
+                <div class="recommended-rating">★★★★★ <small>4.5/5</small></div>
+                <strong>₹500.00</strong>
+                <a href="{{ url_for('shop.book_detail', book_id=9) }}">Explore Book →</a>
+            </div>
+        </article>
+
+        <article class="recommended-card">
+            <img src="{{ url_for('static', filename='images/clean-code.jpg') }}" alt="Clean Code">
+            <div class="recommended-info">
+                <h3>Clean Code</h3>
+                <p>Robert C. Martin</p>
+                <div class="recommended-rating">★★★★★ <small>4.6/5</small></div>
+                <strong>₹650.00</strong>
+                <a href="{{ url_for('shop.book_detail', book_id=6) }}">Explore Book →</a>
+            </div>
+        </article>
+
+    </div>
+</section>
+
+
+
+<!-- CART INTERACTIONS -->
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    // Quantity stepper
+    document.querySelectorAll("[data-quantity-change]").forEach(function (button) {
+
+        button.addEventListener("click", function () {
+
+            const form = button.closest(".cart-quantity-form");
+            const input = form.querySelector("[data-cart-quantity]");
+
+            const change = Number(button.dataset.quantityChange);
+            const min = Number(input.min) || 1;
+            const max = Number(input.max) || 999;
+
+            let value = Number(input.value) || min;
+
+            value = Math.min(max, Math.max(min, value + change));
+
+            input.value = value;
+        });
+
+    });
+
+
+    // Copy coupon codes
+    document.querySelectorAll("[data-copy-coupon]").forEach(function (button) {
+
+        button.addEventListener("click", async function () {
+
+            const code = button.dataset.copyCoupon;
+
+            try {
+
+                await navigator.clipboard.writeText(code);
+
+                button.textContent = "Copied!";
+
+                setTimeout(function () {
+                    button.textContent = "Copy";
+                }, 1500);
+
+            } catch (error) {
+
+                const input = document.createElement("textarea");
+                input.value = code;
+                document.body.appendChild(input);
+                input.select();
+                document.execCommand("copy");
+                input.remove();
+
+                button.textContent = "Copied!";
+
+                setTimeout(function () {
+                    button.textContent = "Copy";
+                }, 1500);
+            }
+
+        });
+
+    });
+
+});
+</script>
+
+{% endblock %}

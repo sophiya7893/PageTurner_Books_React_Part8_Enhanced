@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block title %}Frequently Asked Questions | PageTurner Books{% endblock %}
+
+{% block content %}
+
+<section class="feature-page faq-page">
+
+    <header class="page-header">
+        <span class="section-eyebrow">HELP CENTRE</span>
+        <h1>Frequently Asked Questions</h1>
+        <p>Find answers to common questions.</p>
+    </header>
+
+    <div class="faq-list">
+
+        <details>
+            <summary>1. How do I create an account?</summary>
+            <p>Click Sign Up, enter your details and create your account.</p>
+        </details>
+
+        <details>
+            <summary>2. How do I place an order?</summary>
+            <p>Add books to your cart, sign in, select a delivery address and confirm your order.</p>
+        </details>
+
+        <details>
+            <summary>3. Can I track my order?</summary>
+            <p>Open My Orders and select Track Order to check your order status.</p>
+        </details>
+
+        <details>
+            <summary>4. How do I use a coupon?</summary>
+            <p>Enter your coupon code during checkout and select Apply.</p>
+        </details>
+
+        <details>
+            <summary>5. Can I cancel my order?</summary>
+            <p>You can cancel eligible orders from the My Orders page.</p>
+        </details>
+
+        <details>
+            <summary>6. How do I add books to my wishlist?</summary>
+            <p>Click the heart icon on a book to add it to your wishlist.</p>
+        </details>
+
+        <details>
+            <summary>7. Can I compare books?</summary>
+            <p>Select two books and click Compare Selected Books.</p>
+        </details>
+
+        <details>
+            <summary>8. How do I change my password?</summary>
+            <p>Use the Change Password option in your account settings.</p>
+        </details>
+
+        <details>
+            <summary>9. What is Two-Factor Authentication?</summary>
+            <p>It adds extra account security using a verification code sent to your email.</p>
+        </details>
+
+        <details>
+            <summary>10. How can I contact PageTurner Books?</summary>
+            <p>Use the Contact link in the navigation menu to send your question.</p>
+        </details>
+
+    </div>
+
+</section>
+<a href="{{ url_for('shop.home') }}"
+           class="back-home-btn">
+            <span>←</span>
+            Back to Home
+        </a>
+
+{% endblock %}

@@ -1,0 +1,107 @@
+
+{% extends "base.html" %}
+
+{% block title %}
+Admin Login - PageTurner Books
+{% endblock %}
+
+{% block content %}
+
+<div class="admin-auth-page">
+    <div class="admin-auth-card">
+
+        <div class="admin-login-icon">📚</div>
+
+        <span class="admin-subtitle">PAGETURNER BOOKS</span>
+
+        <h1>Welcome Back</h1>
+
+        <p class="admin-description">
+            Sign in to access your administration dashboard.
+        </p>
+
+        <form method="POST"
+              action="{{ url_for('auth.admin_login_submit') }}">
+
+            <input type="hidden"
+                   name="_csrf_token"
+                   value="{{ csrf_token() }}">
+
+            <div class="admin-form-group">
+                <label for="email">Admin Email</label>
+
+                <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    placeholder="Enter your admin email"
+                    value="{{ request.form.get('email', '') }}"
+                    autocomplete="username"
+                    required>
+            </div>
+
+            <div class="admin-form-group">
+
+    <label for="password">Password</label>
+
+    <div class="password-wrapper">
+
+        <input
+            type="password"
+            id="password"
+            name="password"
+            placeholder="Enter your password"
+            autocomplete="current-password"
+            required
+        >
+
+        <span class="password-eye"
+              onclick="togglePassword()">
+            <i class="fa-solid fa-eye" id="eyeIcon"></i>
+        </span>
+
+    </div>
+
+    <div class="admin-forgot-password">
+        <a href="{{ url_for('auth.forgot_password') }}">
+            Forgot Password?
+        </a>
+    </div>
+
+</div>
+
+            <button type="submit" class="admin-login-btn">
+                Sign In as Admin
+                <span>→</span>
+            </button>
+
+        </form>
+
+        <div class="admin-login-footer">
+            Are you a customer?
+            <a href="{{ url_for('auth.login') }}">User Login</a>
+        </div>
+
+        <div class="admin-security-note">
+            🔒 Secure Administrator Access
+        </div>
+
+    </div>
+</div>
+
+<script>
+function togglePassword() {
+    const password = document.getElementById("password");
+    const eyeIcon = document.getElementById("eyeIcon");
+
+    if (password.type === "password") {
+        password.type = "text";
+        eyeIcon.classList.replace("fa-eye", "fa-eye-slash");
+    } else {
+        password.type = "password";
+        eyeIcon.classList.replace("fa-eye-slash", "fa-eye");
+    }
+}
+</script>
+
+{% endblock %}

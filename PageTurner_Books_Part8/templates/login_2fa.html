@@ -1,0 +1,166 @@
+
+{% extends "base.html" %}
+
+{% block title %}
+Verify Login - PageTurner Books
+{% endblock %}
+
+{% block content %}
+
+<div class="otp-page">
+
+    <div class="otp-card">
+
+        <!-- Logo -->
+        <div class="otp-brand">
+            <div class="otp-logo">📚</div>
+            <span>PAGETURNER BOOKS</span>
+        </div>
+
+        <!-- Security Icon -->
+        <div class="otp-security-icon">
+            <i class="fa-solid fa-shield-halved"></i>
+        </div>
+
+        <!-- Heading -->
+        <div class="otp-header">
+
+            <span class="otp-label">ACCOUNT SECURITY</span>
+
+            <h1>Verify Your Login</h1>
+
+            <p>
+                One more step to continue your reading journey.
+                Enter the authentication code sent to your email.
+            </p>
+
+        </div>
+
+        <!-- Email Display -->
+        <div class="otp-email-box">
+            <div class="otp-email-icon">
+                <i class="fa-regular fa-envelope"></i>
+            </div>
+
+            <div>
+                <small>Verification code sent to</small>
+                <strong>{{ email }}</strong>
+            </div>
+        </div>
+
+        <!-- OTP Form -->
+        <form
+            method="POST"
+            action="{{ url_for('auth.login_two_factor') }}"
+            class="otp-form"
+        >
+
+            <input
+                type="hidden"
+                name="csrf_token"
+                value="{{ csrf_token() }}"
+            >
+
+            <label for="code">Enter 6-digit code</label>
+
+            <input
+                type="text"
+                id="code"
+                name="code"
+                class="otp-code-input"
+                inputmode="numeric"
+                pattern="[0-9]{6}"
+                maxlength="6"
+                minlength="6"
+                autocomplete="one-time-code"
+                placeholder="000000"
+                required
+                autofocus
+            >
+
+            <div class="otp-help">
+                <i class="fa-regular fa-clock"></i>
+                Code expires in 5 minutes.
+            </div>
+
+            <button type="submit" class="otp-verify-btn">
+                Verify &amp; Sign In
+                <i class="fa-solid fa-arrow-right"></i>
+            </button>
+
+        </form>
+
+        <!-- Resend Code -->
+        <div class="otp-resend-section">
+
+            <p>Didn't receive your verification code?</p>
+
+            <form
+                method="POST"
+                action="{{ url_for('auth.resend_login_two_factor') }}"
+            >
+
+                <input
+                    type="hidden"
+                    name="csrf_token"
+                    value="{{ csrf_token() }}"
+                >
+
+                <button type="submit" class="otp-resend-btn">
+                    <i class="fa-solid fa-rotate-right"></i>
+                    Resend New Code
+                </button>
+
+            </form>
+
+        </div>
+
+        <!-- Cancel -->
+        <form
+            method="POST"
+            action="{{ url_for('auth.cancel_login_two_factor') }}"
+            class="otp-cancel-form"
+        >
+
+            <input
+                type="hidden"
+                name="csrf_token"
+                value="{{ csrf_token() }}"
+            >
+
+            <button type="submit" class="otp-cancel-btn">
+                <i class="fa-solid fa-arrow-left"></i>
+                Cancel and return to login
+            </button>
+
+        </form>
+
+        <!-- Security Notice -->
+        <div class="otp-security-note">
+
+            <div class="otp-note-icon">
+                <i class="fa-solid fa-lock"></i>
+            </div>
+
+            <div>
+                <strong>Your account is protected</strong>
+
+                <p>
+                    Never share your authentication code.
+                    PageTurner Books will never ask you to
+                    share this code with anyone.
+                </p>
+            </div>
+
+        </div>
+
+        <!-- Footer -->
+        <div class="otp-footer">
+            © {{ 2026 }} PageTurner Books. Secure Reading Experience.
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

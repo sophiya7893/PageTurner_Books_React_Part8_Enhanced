@@ -1,0 +1,138 @@
+
+{% extends "base.html" %}
+
+{% block title %}Share Wishlist | PageTurner Books{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/share_wishlist.css') }}">
+{% endblock %}
+
+{% block content %}
+
+<section class="wishlist-share-page">
+
+    <div class="wishlist-share-card">
+
+        <div class="wishlist-share-icon">
+            ♡
+        </div>
+
+        <span class="wishlist-share-eyebrow">
+            YOUR PERSONAL BOOK COLLECTION
+        </span>
+
+        <h1>Share Your Wishlist</h1>
+
+        <p class="wishlist-share-description">
+            Your favourite books deserve to be shared.
+            Create a public link and let friends explore
+            your reading collection.
+        </p>
+
+        {% if share_url %}
+
+            <div class="wishlist-success-message">
+                <span class="success-icon">✓</span>
+                <div>
+                    <strong>Your wishlist link is active!</strong>
+                    <p>Your wishlist is available through this read-only link.</p>
+                </div>
+            </div>
+
+            <div class="wishlist-link-box">
+                <span class="link-label">YOUR PUBLIC WISHLIST LINK</span>
+
+                <a href="{{ share_url }}"
+                   target="_blank"
+                   rel="noopener noreferrer"
+                   class="wishlist-public-link">
+                    {{ share_url }}
+                </a>
+            </div>
+
+           <button type="button"
+        class="wishlist-copy-btn"
+        id="copyWishlistBtn"
+        data-share-url="{{ share_url }}">
+    Copy Wishlist Link
+</button>
+
+            <form method="post" class="wishlist-disable-form">
+                <input type="hidden" name="_csrf_token"
+                       value="{{ csrf_token() }}">
+                <input type="hidden" name="action" value="disable">
+
+                <button type="submit" class="wishlist-disable-btn">
+                    Turn Link Off
+                </button>
+            </form>
+
+        {% else %}
+
+            <div class="wishlist-info-box">
+                <span class="info-icon">🔒</span>
+                <div>
+                    <strong>
+                        {% if inactive %}
+                            Your Previous Link Is Disabled
+                        {% else %}
+                            Your Wishlist Is Private
+                        {% endif %}
+                    </strong>
+
+                    <p>
+                        {% if inactive %}
+                            You can create a new public link whenever you are ready.
+                        {% else %}
+                            Create a secure public link to share your favourite books.
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+
+            <form method="post">
+                <input type="hidden" name="_csrf_token"
+                       value="{{ csrf_token() }}">
+                <input type="hidden" name="action" value="create">
+
+                <button type="submit" class="wishlist-create-btn">
+                    ♡ Create / Enable Link
+                </button>
+            </form>
+
+        {% endif %}
+
+        <div class="wishlist-share-footer">
+            <span>📚</span>
+            Made for readers, inspired by stories.
+        </div>
+
+    </div>
+
+    <a href="{{ url_for('shop.home') }}" class="wishlist-back-home">
+        <span>←</span>
+        Back to Home
+    </a>
+
+</section>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const copyButton = document.getElementById("copyWishlistBtn");
+
+    if (!copyButton) return;
+
+    copyButton.addEventListener("click", async function () {
+        const shareUrl = copyButton.dataset.shareUrl;
+
+        try {
+            await navigator.clipboard.writeText(shareUrl);
+            copyButton.textContent = "✓ Link Copied!";
+        } catch (error) {
+            copyButton.textContent = "Unable to Copy Link";
+        }
+    });
+});
+</script>
+
+{% endblock %}

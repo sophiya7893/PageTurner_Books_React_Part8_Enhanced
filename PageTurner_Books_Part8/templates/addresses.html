@@ -1,0 +1,276 @@
+{% extends "base.html" %}
+
+{% block title %}My Addresses - PageTurner Books{% endblock %}
+
+{% block content %}
+
+<div class="address-page">
+
+    <div class="address-container">
+
+        <!-- PAGE HEADER -->
+        <header class="address-page-header">
+
+            <div class="address-heading-content">
+
+                <span class="address-eyebrow">
+                    ✦ YOUR PERSONAL ADDRESS BOOK
+                </span>
+
+                <h1>
+                    Your Shipping
+                    <span>Addresses.</span>
+                </h1>
+
+                <p>
+                    Manage your delivery details, save your favourite
+                    destinations and enjoy a smoother checkout experience.
+                </p>
+
+                <div class="address-header-features">
+                    <span>✓ Secure Details</span>
+                    <span>✓ Easy Checkout</span>
+                    <span>✓ Quick Delivery</span>
+                </div>
+
+            </div>
+
+            <a href="{{ url_for('shop.add_address') }}"
+               class="address-add-btn">
+                <span>＋</span>
+                Add New Address
+            </a>
+
+        </header>
+
+
+        <!-- ADDRESS CONTENT -->
+        {% if addresses %}
+
+            <div class="address-section-heading">
+                <div>
+                    <span class="address-section-label">SAVED LOCATIONS</span>
+                    <h2>Your Delivery Addresses</h2>
+                    <p>Choose where you would like your books delivered.</p>
+                </div>
+
+                <span class="address-count">
+                    {{ addresses|length }}
+                    {% if addresses|length == 1 %}Address{% else %}Addresses{% endif %}
+                </span>
+            </div>
+
+
+            <!-- ADDRESS GRID -->
+            <div class="address-grid">
+
+                {% for address in addresses %}
+
+                    <article class="address-card
+                        {% if address['is_default'] %}address-card-default{% endif %}">
+
+                        <!-- CARD TOP -->
+                        <div class="address-card-top">
+
+                            <div class="address-icon">
+                                <span>⌖</span>
+                            </div>
+
+                            <div class="address-title-area">
+
+                                <div class="address-title-row">
+                                    <h3>{{ address["label"] }}</h3>
+
+                                    {% if address["is_default"] %}
+                                        <span class="address-default-badge">
+                                            ✓ Default
+                                        </span>
+                                    {% endif %}
+                                </div>
+
+                                <span class="address-delivery-label">
+                                    DELIVERY ADDRESS
+                                </span>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- ADDRESS DETAILS -->
+                        <div class="address-details">
+
+                            <div class="address-detail-line">
+                                <span class="address-detail-icon">⌂</span>
+                                <p>{{ address["line1"] }}</p>
+                            </div>
+
+                            <div class="address-detail-line">
+                                <span class="address-detail-icon">⌖</span>
+                                <p>{{ address["city"] }}</p>
+                            </div>
+
+                            <div class="address-detail-line">
+                                <span class="address-detail-icon">▦</span>
+                                <p>
+                                    PIN Code:
+                                    <strong>{{ address["pincode"] }}</strong>
+                                </p>
+                            </div>
+
+                            <div class="address-detail-line">
+                                <span class="address-detail-icon">☎</span>
+
+                                {% if address["phone"] %}
+                                    <p>
+                                        Phone:
+                                        <strong>{{ address["phone"] }}</strong>
+                                    </p>
+                                {% else %}
+                                    <p class="address-phone-missing">
+                                        Phone number not added
+                                    </p>
+                                {% endif %}
+                            </div>
+
+                        </div>
+
+
+                        <!-- DEFAULT MESSAGE -->
+                        {% if address["is_default"] %}
+                            <div class="address-default-info">
+                                <span>✦</span>
+                                This address is selected automatically at checkout.
+                            </div>
+                        {% else %}
+                            <div class="address-default-placeholder">
+                                Available for delivery selection at checkout.
+                            </div>
+                        {% endif %}
+
+
+                        <!-- ACTIONS -->
+                        <div class="address-actions">
+
+                            <a href="{{ url_for(
+                                'shop.edit_address',
+                                address_id=address['id']
+                            ) }}"
+                               class="address-edit-btn">
+                                ✎ Edit
+                            </a>
+
+
+                            {% if not address["is_default"] %}
+
+                                <form method="POST"
+                                      action="{{ url_for(
+                                          'shop.set_default_address',
+                                          address_id=address['id']
+                                      ) }}">
+
+                                    <input type="hidden"
+                                           name="csrf_token"
+                                           value="{{ csrf_token() }}">
+
+                                    <button type="submit"
+                                            class="address-default-btn">
+                                        ✓ Make Default
+                                    </button>
+
+                                </form>
+
+                            {% endif %}
+
+
+                            <form method="POST"
+                                  action="{{ url_for(
+                                      'shop.delete_address',
+                                      address_id=address['id']
+                                  ) }}"
+                                  onsubmit="return confirm('Are you sure you want to delete this address?');">
+
+                                <input type="hidden"
+                                       name="csrf_token"
+                                       value="{{ csrf_token() }}">
+
+                                <button type="submit"
+                                        class="address-delete-btn">
+                                    Delete
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                    </article>
+
+                {% endfor %}
+
+            </div>
+
+
+            <!-- FOOTER ACTIONS -->
+            <div class="address-footer">
+
+              
+                <a href="{{ url_for('shop.checkout') }}"
+                   class="address-checkout-btn">
+                    Continue to Checkout
+                    <span>→</span>
+                </a>
+
+            </div>
+
+
+        {% else %}
+
+            <!-- EMPTY ADDRESS BOOK -->
+            <div class="address-empty">
+
+                <div class="address-empty-icon">
+                    ⌖
+                </div>
+
+                <span class="address-eyebrow">
+                    ✦ YOUR ADDRESS BOOK
+                </span>
+
+                <h2>
+                    Your next delivery starts here.
+                </h2>
+
+                <p>
+                    You haven't saved any delivery addresses yet.
+                    Add your first address to make your next book
+                    shopping experience easier.
+                </p>
+
+                <a href="{{ url_for('shop.add_address') }}"
+                   class="address-add-first-btn">
+                    ＋ Add Your First Address
+                </a>
+
+                <a href="{{ url_for('shop.home') }}"
+                   class="address-empty-home">
+                    ← Back to Home
+                </a>
+
+            </div>
+
+        {% endif %}
+
+
+        <!-- BACK TO HOME -->
+        <div class="address-bottom-home">
+            <a href="{{ url_for('shop.home') }}" class="back-home-btn">
+                <span>←</span>
+                Back to Home
+            </a>
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

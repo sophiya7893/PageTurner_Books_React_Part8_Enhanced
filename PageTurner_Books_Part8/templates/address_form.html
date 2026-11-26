@@ -1,0 +1,309 @@
+{% extends "base.html" %}
+
+{% block title %}
+{{ page_title }} | PageTurner Books
+{% endblock %}
+
+{% block content %}
+
+<section class="address-form-page">
+
+    <div class="address-form-container">
+
+        <!-- PAGE HEADER -->
+        <header class="address-form-header">
+
+            <div class="address-form-header-content">
+
+                <span class="address-form-eyebrow">
+                    ✦ YOUR PERSONAL ADDRESS BOOK
+                </span>
+
+                <h1>
+                    {{ page_title }}
+                    <span>Made Simple.</span>
+                </h1>
+
+                <p>
+                    Add or update your delivery details and get your
+                    favourite books delivered right to your doorstep.
+                </p>
+
+                <div class="address-form-benefits">
+                    <span>✓ Secure Details</span>
+                    <span>✓ Easy Checkout</span>
+                    <span>✓ Smooth Delivery</span>
+                </div>
+
+            </div>
+
+            <div class="address-form-header-icon">
+                <span>⌖</span>
+                <small>YOUR DELIVERY<br>DESTINATION</small>
+            </div>
+
+        </header>
+
+
+        <!-- FORM INTRODUCTION -->
+        <div class="address-form-intro">
+
+            <div>
+                <span class="address-form-section-label">
+                    DELIVERY INFORMATION
+                </span>
+
+                <h2>Where should we deliver?</h2>
+
+                <p>
+                    Fill in the details below to save your delivery address.
+                </p>
+            </div>
+
+            <span class="address-secure-tag">
+                <span>✓</span> Secure Form
+            </span>
+
+        </div>
+
+
+        <!-- ADDRESS FORM CARD -->
+        <div class="address-form-card">
+
+            <form method="POST" class="address-details-form">
+
+                <!-- CSRF TOKEN -->
+                <input
+                    type="hidden"
+                    name="csrf_token"
+                    value="{{ csrf_token() }}"
+                >
+
+                <!-- ADDRESS LABEL -->
+                <div class="address-input-group">
+
+                    <label for="label">
+                        Address Label
+                        <span>*</span>
+                    </label>
+
+                    <input
+                        id="label"
+                        type="text"
+                        name="label"
+                        placeholder="Example: Home, Work, Parents"
+                        value="{{ request.form.get(
+                            'label',
+                            address['label'] if address else ''
+                        ) }}"
+                        maxlength="50"
+                        autocomplete="off"
+                        required
+                    >
+
+                    <small>Give this address an easy-to-recognise name.</small>
+
+                </div>
+
+
+                <!-- ADDRESS -->
+                <div class="address-input-group">
+
+                    <label for="line1">
+                        Complete Address
+                        <span>*</span>
+                    </label>
+
+                    <textarea
+                        id="line1"
+                        name="line1"
+                        rows="4"
+                        maxlength="200"
+                        placeholder="House number, building, street and area"
+                        required
+                    >{{ request.form.get(
+                        'line1',
+                        address['line1'] if address else ''
+                    ) }}</textarea>
+
+                    <div class="address-input-footer">
+                        <small>Include your house number, street and locality.</small>
+                        <small data-character-counter>0 / 200</small>
+                    </div>
+
+                </div>
+
+
+                <!-- CITY AND PINCODE -->
+                <div class="address-form-row">
+
+                    <div class="address-input-group">
+
+                        <label for="city">
+                            City
+                            <span>*</span>
+                        </label>
+
+                        <input
+                            id="city"
+                            type="text"
+                            name="city"
+                            placeholder="Enter your city"
+                            value="{{ request.form.get(
+                                'city',
+                                address['city'] if address else ''
+                            ) }}"
+                            maxlength="100"
+                            autocomplete="address-level2"
+                            required
+                        >
+
+                    </div>
+
+
+                    <div class="address-input-group">
+
+                        <label for="pincode">
+                            PIN Code
+                            <span>*</span>
+                        </label>
+
+                        <input
+                            id="pincode"
+                            type="text"
+                            name="pincode"
+                            placeholder="Enter PIN code"
+                            value="{{ request.form.get(
+                                'pincode',
+                                address['pincode'] if address else ''
+                            ) }}"
+                            maxlength="10"
+                            inputmode="numeric"
+                            autocomplete="postal-code"
+                            required
+                        >
+
+                    </div>
+
+                </div>
+
+
+                <!-- PHONE -->
+                <div class="address-input-group">
+
+                    <label for="phone">
+                        Mobile Number
+                        <span>*</span>
+                    </label>
+
+                    <div class="address-phone-wrapper">
+
+                        <span class="address-country-code">+91</span>
+
+                        <input
+                            id="phone"
+                            type="tel"
+                            name="phone"
+                            placeholder="Enter 10-digit mobile number"
+                            value="{{ request.form.get(
+                                'phone',
+                                address['phone'] if address and address['phone'] else ''
+                            ) }}"
+                            minlength="10"
+                            maxlength="10"
+                            pattern="[0-9]{10}"
+                            inputmode="numeric"
+                            autocomplete="tel-national"
+                            required
+                        >
+
+                    </div>
+
+                    <small>Enter a valid 10-digit mobile number.</small>
+
+                </div>
+
+
+                <!-- DEFAULT ADDRESS -->
+                <div class="address-default-box">
+
+                    <label class="address-default-checkbox">
+
+                        <input
+                            type="checkbox"
+                            name="is_default"
+                            value="1"
+                            {% if request.method == "POST" %}
+                                {% if request.form.get("is_default") %}
+                                    checked
+                                {% endif %}
+                            {% elif address and address["is_default"] %}
+                                checked
+                            {% endif %}
+                        >
+
+                        <span class="address-custom-check"></span>
+
+                        <span class="address-default-text">
+                            <strong>Make this my default address</strong>
+                            <small>
+                                Automatically select this address during checkout.
+                            </small>
+                        </span>
+
+                    </label>
+
+                </div>
+
+
+                <!-- FORM ACTIONS -->
+                <div class="address-form-actions">
+
+                    <button type="submit" class="address-save-btn">
+
+                        <span>
+                            {% if address %}
+                                Update Address
+                            {% else %}
+                                Save Address
+                            {% endif %}
+                        </span>
+
+                        <span class="address-save-arrow">→</span>
+
+                    </button>
+
+
+                    <a
+                        href="{{ url_for('shop.addresses') }}"
+                        class="address-cancel-btn"
+                    >
+                        Cancel
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+
+
+        <!-- BACK HOME -->
+        <div class="address-form-bottom">
+
+            <a href="{{ url_for('shop.home') }}" class="back-home-btn">
+                <span>←</span>
+                Back to Home
+            </a>
+
+            <span class="address-bottom-note">
+                ✦ Happy reading, happy shopping.
+            </span>
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}

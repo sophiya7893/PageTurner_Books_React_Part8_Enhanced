@@ -1,0 +1,515 @@
+
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - PageTurner Books{% endblock %}
+
+{% block content %}
+
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/admin.css') }}">
+
+<section class="admin-page">
+<div class="container">
+
+    <!-- HEADER -->
+    <header class="admin-hero">
+
+        <div class="admin-hero-content">
+            <span class="section-label">PAGETURNER BOOKS</span>
+            <h1>Admin Dashboard</h1>
+            <p>Welcome back! Manage your bookstore from one place.</p>
+        </div>
+
+        <div class="admin-hero-icon">📚</div>
+
+        <nav class="admin-navigation">
+
+            <a href="{{ url_for('admin.admin_add_book') }}" class="nav-button nav-primary">+ Add Book</a>
+            <a href="{{ url_for('admin.admin_orders') }}" class="nav-button">Orders</a>
+            <a href="{{ url_for('admin.admin_report') }}" class="nav-button">Reports</a>
+            <a href="{{ url_for('admin.admin_coupons') }}" class="nav-button">Coupons</a>
+            <a href="{{ url_for('admin.admin_returns') }}" class="nav-button">Returns</a>
+            <a href="{{ url_for('extras.admin_messages') }}" class="nav-button">Messages</a>
+            <a href="{{ url_for('features.manage_bundles') }}" class="nav-button">Bundles</a>
+            <a href="{{ url_for('features.manage_flash_sales') }}" class="nav-button">Flash Sales</a>
+            <a href="{{ url_for('features.sales_chart') }}" class="nav-button">Sales Chart</a>
+            <a href="{{ url_for('features.staff_permissions') }}" class="nav-button">Staff Permissions</a>
+            <a href="{{ url_for('advanced.gift_cards_page') }}" class="nav-button">Gift Cards</a>
+            <a href="{{ url_for('advanced.growth_report') }}" class="nav-button">Growth Report</a>
+            <a href="{{ url_for('advanced.pricing_rules_page') }}" class="nav-button">Pricing Rules</a>
+            <a href="{{ url_for('advanced.verify_log_page') }}" class="nav-button">Audit Log</a>
+            <a href="{{ url_for('advanced.two_factor_setup') }}" class="nav-button">Two-Factor Auth</a>
+            <a href="{{ url_for('advanced.outbox_page') }}" class="nav-button">Outbox</a>
+             <a href="{{ url_for('advanced.api_keys_page') }}" class="nav-button">API Keys</a>
+             <a href="{{ url_for('advanced.admin_subscriptions') }}" class="nav-button">Subscriptions</a>
+
+            
+<a href="{{ url_for('features.reported_reviews') }}" class="nav-button">
+    <span>🛡️</span>
+    Review Report Moderation
+</a>
+
+
+            <form method="POST"
+                  action="{{ url_for('admin.admin_logout') }}"
+                  class="logout-form">
+
+                <input type="hidden"
+                       name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+                <button type="submit" class="nav-button logout-button">
+                    Logout
+                </button>
+            </form>
+
+        </nav>
+    </header>
+
+    <!-- STATISTICS -->
+    <section class="admin-stats-grid">
+
+        <article class="stat-card">
+            <div class="stat-icon books-icon">📚</div>
+            <div>
+                <span>Total Books</span>
+                <strong>{{ books | length }}</strong>
+                <small>Books in catalogue</small>
+            </div>
+        </article>
+
+        <article class="stat-card">
+            <div class="stat-icon orders-icon">📦</div>
+            <div>
+                <span>Total Orders</span>
+                <strong>{{ total_orders | default(0) }}</strong>
+                <small>Customer orders</small>
+            </div>
+        </article>
+
+        <article class="stat-card">
+            <div class="stat-icon revenue-icon">₹</div>
+            <div>
+                <span>Total Revenue</span>
+                <strong>{{ total_revenue_paise | default(0) | money }}</strong>
+                <small>Recorded revenue</small>
+            </div>
+        </article>
+
+        <article class="stat-card">
+            <div class="stat-icon users-icon">👥</div>
+            <div>
+                <span>Customers</span>
+                <strong>{{ total_users | default(0) }}</strong>
+                <small>Registered customers</small>
+            </div>
+        </article>
+
+    </section>
+
+    <!-- ORDER STATUS -->
+    {% if status_counts %}
+    <section class="admin-section">
+
+        <div class="section-heading">
+            <div>
+                <span class="section-label">ORDER MANAGEMENT</span>
+                <h2>Order Status</h2>
+                <p>Track your bookstore orders.</p>
+            </div>
+            <a href="{{ url_for('admin.admin_orders') }}" class="text-link">View all orders →</a>
+        </div>
+
+        <div class="status-grid">
+            {% for status_row in status_counts %}
+            <div class="status-card">
+                <span>{{ status_row["status"] }}</span>
+                <strong>{{ status_row["count"] }}</strong>
+            </div>
+            {% endfor %}
+        </div>
+
+    </section>
+    {% endif %}
+
+    <!-- LOW STOCK -->
+    <section class="admin-section">
+
+        <div class="section-heading">
+            <div>
+                <span class="section-label">INVENTORY MANAGEMENT</span>
+                <h2>Low Stock Alerts</h2>
+                <p>Books with five or fewer copies remaining.</p>
+            </div>
+            {% if low_stock_count is defined %}
+            <span class="stock-count">{{ low_stock_count }} Books</span>
+            {% endif %}
+        </div>
+
+        {% set low_stock_namespace = namespace(count=0) %}
+        {% for stock_book in books %}
+            {% if stock_book["stock"] <= 5 %}
+                {% set low_stock_namespace.count = low_stock_namespace.count + 1 %}
+            {% endif %}
+        {% endfor %}
+
+        {% if low_stock_namespace.count > 0 %}
+        <div class="table-responsive">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Book</th>
+                        <th>Author</th>
+                        <th>Available Stock</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for stock_book in books %}
+                        {% if stock_book["stock"] <= 5 %}
+                        <tr>
+                            <td><strong>{{ stock_book["title"] }}</strong></td>
+                            <td>{{ stock_book["author"] }}</td>
+                            <td>
+                                {% if stock_book["stock"] <= 0 %}
+                                <span class="badge danger">Out of Stock</span>
+                                {% else %}
+                                <span class="badge warning">{{ stock_book["stock"] }} left</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a href="{{ url_for('admin.admin_edit_book', book_id=stock_book['id']) }}" class="table-action">Edit Book</a>
+                            </td>
+                        </tr>
+                        {% endif %}
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <span>✓</span>
+            <div>
+                <strong>Stock looks good!</strong>
+                <p>No books currently need restocking.</p>
+            </div>
+        </div>
+        {% endif %}
+
+    </section>
+
+    <!-- TOP SELLING BOOKS -->
+    <section class="admin-section">
+
+        <div class="section-heading">
+            <div>
+                <span class="section-label">STORE PERFORMANCE</span>
+                <h2>Top Selling Books</h2>
+                <p>Best-performing books from non-cancelled orders.</p>
+            </div>
+        </div>
+
+        {% if top_books %}
+        <div class="table-responsive">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Book</th>
+                        <th>Units Sold</th>
+                        <th>Revenue</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for top_book in top_books %}
+                    <tr>
+                        <td>
+                            <strong>{{ top_book["title"] }}</strong>
+                            {% if top_book["author"] is defined %}
+                            <small class="table-subtext">{{ top_book["author"] }}</small>
+                            {% endif %}
+                        </td>
+                        <td>{{ top_book["units"] | default(0) }}</td>
+                        <td><strong>{{ top_book["revenue_paise"] | default(0) | money }}</strong></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <span>📚</span>
+            <div>
+                <strong>No sales yet</strong>
+                <p>Best-selling books will appear here after customers place orders.</p>
+            </div>
+        </div>
+        {% endif %}
+
+    </section>
+
+    <!-- REVENUE CHART -->
+    <section class="admin-section">
+
+        <div class="section-heading">
+            <div>
+                <span class="section-label">STORE ANALYTICS</span>
+                <h2>Revenue Overview</h2>
+                <p>Daily revenue for the last seven days.</p>
+            </div>
+            <a href="{{ url_for('features.sales_chart') }}" class="outline-button">Open Sales Report</a>
+        </div>
+
+     
+{% if revenue_by_day %}
+<section class="revenue-section">
+
+    <div class="revenue-chart">
+        {% for item in revenue_by_day %}
+
+        <div class="revenue-column">
+
+            <span class="revenue-value">
+                {{ item.revenue_paise | money }}
+            </span>
+
+            <div class="revenue-track">
+                <div class="revenue-fill"
+     style="--bar-height: {{ [item.percentage, 2] | max }}%;">
+</div>
+            </div>
+
+            <span class="revenue-day">
+                {{ item.day[5:] }}
+            </span>
+
+        </div>
+
+        {% endfor %}
+    </div>
+
+    <p class="chart-caption">
+        Revenue excludes cancelled orders.
+    </p>
+
+{% else %}
+
+    <div class="empty-state">
+        <span>📊</span>
+        <div>
+            <strong>No revenue data yet</strong>
+            <p>Revenue data will appear after orders are placed.</p>
+        </div>
+    </div>
+
+{% endif %}
+
+</section>
+
+
+    <!-- RECENT ORDERS -->
+    <section class="admin-section">
+
+        <div class="section-heading">
+            <div>
+                <span class="section-label">RECENT ACTIVITY</span>
+                <h2>Recent Orders</h2>
+                <p>Latest customer purchases.</p>
+            </div>
+            <a href="{{ url_for('admin.admin_orders') }}" class="text-link">View all →</a>
+        </div>
+
+        {% if recent_orders %}
+        <div class="table-responsive">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Order ID</th>
+                        <th>Customer</th>
+                        <th>Date</th>
+                        <th>Status</th>
+                        <th>Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for order in recent_orders %}
+                    <tr>
+                        <td><strong>#{{ order["id"] }}</strong></td>
+                        <td>
+                            <strong>{{ order["customer_name"] }}</strong>
+                            {% if order["email"] is defined %}
+                            <small class="table-subtext">{{ order["email"] }}</small>
+                            {% endif %}
+                        </td>
+                        <td>{{ order["created_at"] }}</td>
+                        <td>
+                            {% if order["status"] == "Cancelled" %}
+                            <span class="badge danger">Cancelled</span>
+                            {% elif order["status"] == "Delivered" %}
+                            <span class="badge success">Delivered</span>
+                            {% elif order["status"] == "Shipped" %}
+                            <span class="badge info">Shipped</span>
+                            {% else %}
+                            <span class="badge warning">{{ order["status"] }}</span>
+                            {% endif %}
+                        </td>
+                        <td><strong>{{ order["total_paise"] | default(0) | money }}</strong></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <span>📦</span>
+            <div>
+                <strong>No orders yet</strong>
+                <p>New customer orders will appear here.</p>
+            </div>
+        </div>
+        {% endif %}
+
+    </section>
+
+    <!-- DAILY REVENUE -->
+    {% if revenue_data %}
+    <section class="admin-section">
+
+        <div class="section-heading">
+            <div>
+                <span class="section-label">LAST SEVEN DAYS</span>
+                <h2>Daily Revenue Summary</h2>
+            </div>
+        </div>
+
+        <div class="daily-revenue-list">
+            {% for revenue_row in revenue_data %}
+            <div class="daily-revenue-row">
+                <span>{{ revenue_row["day"] }}</span>
+                <div class="daily-revenue-track">
+                   <div class="daily-revenue-fill"
+     style="--bar-width: {{ revenue_row.get('percentage', 0) }}%;">
+</div>
+                </div>
+                <strong>{{ revenue_row["revenue_paise"] | default(0) | money }}</strong>
+            </div>
+            {% endfor %}
+        </div>
+
+    </section>
+    {% endif %}
+
+    <!-- MANAGE BOOKS -->
+    <section class="admin-section">
+
+        <div class="section-heading">
+            <div>
+                <span class="section-label">BOOK CATALOGUE</span>
+                <h2>Manage Books</h2>
+                <p>Manage prices, stock, categories, tags and book information.</p>
+            </div>
+            <a href="{{ url_for('admin.admin_add_book') }}" class="outline-button">+ Add New Book</a>
+        </div>
+
+        {% if books %}
+        <div class="table-responsive">
+            <table class="admin-table books-table">
+                <thead>
+                    <tr>
+                        <th>Book Details</th>
+                        <th>Categories</th>
+                        <th>Price</th>
+                        <th>Stock</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for book in books %}
+                    <tr>
+                        <td>
+                            <div class="book-info">
+                                {% if book["cover_image"] %}
+                                <img src="{{ url_for('static', filename='images/' ~ book['cover_image']) }}"
+                                     alt="{{ book['title'] }}">
+                                {% else %}
+                                <div class="book-placeholder">📖</div>
+                                {% endif %}
+                                <div>
+                                    <strong>{{ book["title"] }}</strong>
+                                    <small class="table-subtext">{{ book["author"] }}</small>
+                                </div>
+                            </div>
+                        </td>
+
+                        <td>
+                            {% if book["category_names"] %}
+                            <div class="category-chips">
+                                {% for category_name in book["category_names"].split(",") %}
+                                <span>{{ category_name }}</span>
+                                {% endfor %}
+                            </div>
+                            {% else %}
+                            <span class="muted-text">No category</span>
+                            {% endif %}
+                        </td>
+
+                        <td><strong>{{ book["price_paise"] | default(0) | money }}</strong></td>
+
+                        <td>
+                            {% if book["stock"] <= 0 %}
+                            <span class="badge danger">Out of Stock</span>
+                            {% elif book["stock"] <= 3 %}
+                            <span class="badge warning">{{ book["stock"] }} left</span>
+                            {% else %}
+                            <span class="badge success">{{ book["stock"] }}</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            <div class="book-actions">
+
+                                <a href="{{ url_for('shop.book_detail', book_id=book['id']) }}">View</a>
+
+                                <a href="{{ url_for('admin.admin_edit_book', book_id=book['id']) }}">Edit</a>
+
+                                <a href="{{ url_for('features.book_price_history', book_id=book['id']) }}">Price History</a>
+
+                                <form method="POST"
+                                      action="{{ url_for('admin.admin_delete_book', book_id=book['id']) }}"
+                                      data-delete-confirm>
+
+                                    <input type="hidden"
+                                           name="csrf_token"
+                                           value="{{ csrf_token() }}">
+
+                                    <button type="submit">Delete</button>
+                                </form>
+
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <span>📚</span>
+            <div>
+                <strong>No books found</strong>
+                <p>Add your first book to the catalogue.</p>
+                <a href="{{ url_for('admin.admin_add_book') }}" class="outline-button">Add Book</a>
+            </div>
+        </div>
+        {% endif %}
+
+    </section>
+
+    <footer class="admin-footer">
+        <span>PageTurner Books</span>
+        <span>Admin Control Panel</span>
+    </footer>
+
+</div>
+</section>
+
+{% endblock %}

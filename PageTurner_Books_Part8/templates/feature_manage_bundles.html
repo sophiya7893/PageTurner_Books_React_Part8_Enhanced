@@ -1,0 +1,338 @@
+
+{% extends "base.html" %}
+
+{% block title %}Manage Bundles | PageTurner Books{% endblock %}
+
+{% block content %}
+
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/manage_bundles.css') }}">
+
+<section class="bundle-admin-page">
+
+    <div class="bundle-container">
+
+        <!-- Page Header -->
+        <header class="bundle-header">
+            <div class="bundle-header-content">
+                <span class="bundle-eyebrow">PAGETURNER BOOKS / ADMIN TOOLS</span>
+
+                <h1>Manage Book Bundles</h1>
+
+                <p>
+                    Create beautiful book collections, set special prices,
+                    and manage your bookstore's exclusive bundles.
+                </p>
+            </div>
+
+            <div class="bundle-header-icon">
+                <span>📚</span>
+            </div>
+        </header>
+
+        <!-- Summary Cards -->
+        <div class="bundle-summary">
+
+            <div class="bundle-summary-card">
+                <div class="summary-icon">📦</div>
+                <div>
+                    <span>Total Bundles</span>
+                    <h2>{{ bundles|length }}</h2>
+                </div>
+            </div>
+
+            <div class="bundle-summary-card">
+                <div class="summary-icon">📖</div>
+                <div>
+                    <span>Available Books</span>
+                    <h2>{{ books|length }}</h2>
+                </div>
+            </div>
+
+            <div class="bundle-summary-card">
+                <div class="summary-icon">✨</div>
+                <div>
+                    <span>Active Bundles</span>
+                    <h2>{{ bundles|selectattr('active')|list|length }}</h2>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Create Bundle Section -->
+        <div class="bundle-create-layout">
+
+            <div class="bundle-form-panel">
+
+                <div class="bundle-section-heading">
+                    <div class="heading-icon">＋</div>
+
+                    <div>
+                        <h2>Create a New Bundle</h2>
+                        <p>Fill in the details to create your collection.</p>
+                    </div>
+                </div>
+
+                <form method="post" class="bundle-form">
+
+                    <input type="hidden"
+                           name="_csrf_token"
+                           value="{{ csrf_token() }}">
+
+                    <div class="bundle-field">
+                        <label for="bundle-name">Bundle Name</label>
+
+                        <input
+                            type="text"
+                            id="bundle-name"
+                            name="name"
+                            maxlength="120"
+                            placeholder="Example: Best of Fiction Collection"
+                            required>
+                    </div>
+
+                    <div class="bundle-field">
+                        <label for="bundle-description">Description</label>
+
+                        <textarea
+                            id="bundle-description"
+                            name="description"
+                            maxlength="500"
+                            rows="4"
+                            placeholder="Describe what makes this book collection special..."></textarea>
+                    </div>
+
+                    <div class="bundle-field">
+                        <label for="bundle-price">Bundle Price (₹)</label>
+
+                        <div class="price-input-wrapper">
+                            <span>₹</span>
+
+                            <input
+                                type="number"
+                                id="bundle-price"
+                                name="price_rupees"
+                                min="0"
+                                step="0.01"
+                                placeholder="499.00"
+                                required>
+                        </div>
+                    </div>
+
+                    <!-- Book Selection -->
+                    <div class="book-selection-section">
+
+                        <div class="book-selection-heading">
+                            <div>
+                                <h3>Select Books</h3>
+                                <p>Choose the books to include in this bundle.</p>
+                            </div>
+
+                            <span class="selected-count" id="selectedCount">
+                                0 Selected
+                            </span>
+                        </div>
+
+                        <div class="bundle-book-list">
+
+                            {% for book in books %}
+
+                            <label class="bundle-book-option">
+
+                                <input
+                                    type="checkbox"
+                                    name="book_ids"
+                                    value="{{ book.id }}"
+                                    class="book-checkbox">
+
+                                <span class="custom-check"></span>
+
+                                <span class="book-option-details">
+                                    <strong>{{ book.title }}</strong>
+                                    <small>{{ book.author }}</small>
+                                </span>
+
+                                <span class="book-option-price">
+                                    {{ book.price_paise|money }}
+                                </span>
+
+                            </label>
+
+                            {% else %}
+
+                            <div class="no-books-message">
+                                <span>📚</span>
+                                <p>No books available. Add books before creating a bundle.</p>
+                            </div>
+
+                            {% endfor %}
+
+                        </div>
+
+                    </div>
+
+                    <button type="submit" class="create-bundle-button">
+                        <span>＋</span>
+                        Create Book Bundle
+                    </button>
+
+                </form>
+
+            </div>
+
+            <!-- Side Information -->
+            <aside class="bundle-side-panel">
+
+                <div class="bundle-tip-card">
+                    <span class="tip-icon">💡</span>
+
+                    <h3>Bundle Creation Tips</h3>
+
+                    <ul>
+                        <li>Choose books that belong to a similar category.</li>
+                        <li>Give your collection a meaningful name.</li>
+                        <li>Write a short and attractive description.</li>
+                        <li>Set a competitive bundle price.</li>
+                    </ul>
+                </div>
+
+                <div class="bundle-quote-card">
+                    <span>“</span>
+                    <p>
+                        A good book collection brings great stories
+                        together at one special price.
+                    </p>
+                    <small>PageTurner Books</small>
+                </div>
+
+            </aside>
+
+        </div>
+
+        <!-- Existing Bundles -->
+        <section class="existing-bundles-section">
+
+            <div class="existing-bundles-heading">
+                <div>
+                    <span class="bundle-eyebrow">YOUR COLLECTIONS</span>
+                    <h2>Existing Bundles</h2>
+                    <p>Manage the visibility of your created book bundles.</p>
+                </div>
+
+                <span class="total-bundle-badge">
+                    {{ bundles|length }} Bundles
+                </span>
+            </div>
+
+            <div class="existing-bundle-list">
+
+                {% for bundle in bundles %}
+
+                <article class="existing-bundle-card">
+
+                    <div class="existing-bundle-icon">
+                        📚
+                    </div>
+
+                    <div class="existing-bundle-info">
+
+                        <div class="existing-bundle-title">
+                            <h3>{{ bundle.name }}</h3>
+
+                            {% if bundle.active %}
+                                <span class="bundle-status active-status">
+                                    ● Active
+                                </span>
+                            {% else %}
+                                <span class="bundle-status inactive-status">
+                                    ● Inactive
+                                </span>
+                            {% endif %}
+                        </div>
+
+                        <p>
+                            {{ bundle.description or 'No description added.' }}
+                        </p>
+
+                        <strong class="existing-bundle-price">
+                            {{ bundle.price_paise|money }}
+                        </strong>
+
+                    </div>
+
+                    <form
+                        method="post"
+                        action="{{ url_for('features.toggle_bundle', bundle_id=bundle.id) }}"
+                        class="bundle-toggle-form">
+
+                        <input
+                            type="hidden"
+                            name="_csrf_token"
+                            value="{{ csrf_token() }}">
+
+                        <button
+                            type="submit"
+                            class="bundle-toggle-button {{ 'deactivate-button' if bundle.active else 'activate-button' }}">
+
+                            {{ 'Deactivate' if bundle.active else 'Activate' }}
+
+                        </button>
+
+                    </form>
+
+                </article>
+
+                {% else %}
+
+                <div class="empty-bundles">
+
+                    <div>📦</div>
+
+                    <h3>No Bundles Created Yet</h3>
+
+                    <p>
+                        Your book collections will appear here after
+                        you create your first bundle.
+                    </p>
+
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+        </section>
+
+    </div>
+
+</section>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const checkboxes = document.querySelectorAll(".book-checkbox");
+    const selectedCount = document.getElementById("selectedCount");
+
+    function updateSelectedCount() {
+        const count = document.querySelectorAll(
+            ".book-checkbox:checked"
+        ).length;
+
+        selectedCount.textContent = count + (count === 1 ? " Selected" : " Selected");
+    }
+
+    checkboxes.forEach(function (checkbox) {
+        checkbox.addEventListener("change", updateSelectedCount);
+    });
+
+    updateSelectedCount();
+
+});
+</script>
+<a href="{{ url_for('admin.admin_dashboard') }}"
+           class="back-dashboard-btn">
+            <span>←</span>
+            Back to Dashboard
+        </a>
+
+{% endblock %}

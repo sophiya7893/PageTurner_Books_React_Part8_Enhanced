@@ -1,0 +1,315 @@
+{% extends "base.html" %}
+
+{% block title %}
+My Orders - PageTurner Books
+{% endblock %}
+
+{% block content %}
+
+<section class="orders-page">
+
+    <div class="orders-page-container">
+
+        <!-- =================================================
+             PAGE HEADER
+        ================================================== -->
+
+        <div class="orders-page-header">
+
+            <div>
+
+                <span class="orders-label">
+                    ORDER HISTORY
+                </span>
+
+                <h1>
+                    My Orders
+                </h1>
+
+                <p>
+                    View your previous orders and their
+                    current status.
+                </p>
+
+            </div>
+
+
+            {% if orders %}
+
+                <div class="orders-count-badge">
+
+                    {{ orders|length }}
+
+                    {% if orders|length == 1 %}
+                        Order
+                    {% else %}
+                        Orders
+                    {% endif %}
+
+                </div>
+
+            {% endif %}
+
+        </div>
+
+
+        <!-- =================================================
+             ORDER LIST
+        ================================================== -->
+
+        {% if orders %}
+
+            <div class="orders-list">
+
+                {% for order in orders %}
+
+                    <article class="order-history-card">
+
+
+                        <!-- =============================
+                             ORDER HEADER
+                        ============================== -->
+
+                        <div class="order-history-header">
+
+                            <div>
+
+                                <span class="order-history-label">
+                                    ORDER
+                                </span>
+
+                                <h2>
+                                    #{{ order["id"] }}
+                                </h2>
+
+                                <p>
+                                    {{ order["created_at"]|display_date }}
+                                </p>
+
+                            </div>
+
+
+                            <!-- ORDER STATUS -->
+
+                            {% set status_class = order['status']|lower|replace(' ', '-') %}
+                            <span class="order-history-status order-status-{{ status_class }}">
+                                {{ order["status"] }}
+                            </span>
+
+                        </div>
+
+
+                        <!-- =============================
+                             ORDER INFORMATION
+                        ============================== -->
+
+                        <div class="order-history-info">
+
+                            <div class="order-history-info-item">
+
+                                <span>
+                                    Customer
+                                </span>
+
+                                <strong>
+                                    {{ order["customer_name"] }}
+                                </strong>
+
+                            </div>
+
+
+                            <div class="order-history-info-item">
+
+                                <span>
+                                    Email
+                                </span>
+
+                                <strong>
+                                    {{ order["email"] }}
+                                </strong>
+
+                            </div>
+
+
+                            <div class="order-history-info-item">
+
+                                <span>
+                                    Order Total
+                                </span>
+
+                                <strong class="order-history-price">
+                                    {{
+                                        (order["total_paise"] | int)
+                                        | money
+                                    }}
+                                </strong>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- =============================
+                             COUPON INFORMATION
+                        ============================== -->
+
+                        {% if order["is_gift"]|default(0) %}
+                            <div class="order-history-coupon">
+                                <strong>Gift for {{ order["gift_recipient"] }}</strong>
+                                {% if order["gift_message"] %}<span>{{ order["gift_message"] }}</span>{% endif %}
+                            </div>
+                        {% endif %}
+
+                        {% if order["coupon_code"] %}
+
+                            <div class="order-history-coupon">
+
+                                <span>
+                                    Coupon
+                                </span>
+
+                                <strong>
+                                    {{ order["coupon_code"] }}
+                                </strong>
+
+                                <span>
+                                    Saved
+                                    {{
+                                        (order["discount_paise"] | int)
+                                        | money
+                                    }}
+                                </span>
+
+                            </div>
+
+                        {% endif %}
+
+
+                        <!-- =============================
+                             CANCELLED MESSAGE
+                        ============================== -->
+
+                        {% if order["status"] == "Cancelled" %}
+
+                            <div class="order-cancelled-message">
+
+                                This order has been cancelled
+                                and its items were returned
+                                to inventory.
+
+                            </div>
+
+                        {% endif %}
+
+
+                        <!-- =============================
+                             FOOTER
+                        ============================== -->
+
+                        <div class="order-history-footer">
+
+                            <div>
+
+                                {% if order['status'] in ['Placed', 'Pending'] %}
+                                <form method="post" action="{{ url_for('shop.cancel_order', order_id=order.id) }}" class="order-cancel-form" data-delete-confirm data-confirm-message="Cancel this order?">
+                                    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                                    <button type="submit" class="btn btn-danger">Cancel Order</button>
+                                </form>
+                                {% endif %}
+
+                                <span>
+                                    Total
+                                </span>
+
+                                <strong>
+                                    {{
+                                        (order["total_paise"] | int)
+                                        | money
+                                    }}
+                                </strong>
+
+                            </div>
+
+
+                            <a href="{{ url_for('shop.order_invoice', order_id=order['id']) }}"
+                               class="view-order-button">View invoice ↗</a>
+                            <a
+                                href="{{ url_for(
+                                    'shop.order_confirmation',
+                                    order_id=order['id']
+                                ) }}"
+                                class="view-order-button"
+                            >
+                                View Order
+                                <span>→</span>
+                            </a>
+
+{% if order.status in ['delivered', 'completed'] %}
+    <a href="{{ url_for('shop.request_return', order_id=order.id) }}"
+       class="pt-return-order-btn">
+        <span>↩</span>
+        Request a Return
+    </a>
+{% endif %}
+
+<a
+    href="{{ url_for('shop.order_tracking', order_id=order.id) }}"
+    class="btn btn-primary"
+>
+    Track Order
+</a>
+                        </div>
+
+                    </article>
+
+                {% endfor %}
+
+            </div>
+
+
+        {% else %}
+
+            <!-- =============================================
+                 EMPTY ORDER HISTORY
+            ============================================== -->
+
+            <div class="orders-empty-card">
+
+                <div class="orders-empty-icon">
+                    📦
+                </div>
+
+                <span class="orders-label">
+                    ORDER HISTORY
+                </span>
+
+                <h2>
+                    No Orders Yet
+                </h2>
+
+                <p>
+                    You haven't placed any orders yet.
+                    Find something you love and start
+                    your collection.
+                </p>
+
+                <a
+                    href="{{ url_for('shop.home') }}"
+                    class="orders-browse-button"
+                >
+                    Browse Books
+                </a>
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</section>
+<a href="{{ url_for('shop.home') }}"
+           class="back-home-btn">
+            <span>←</span>
+            Back to Home
+        </a>
+{% endblock %}

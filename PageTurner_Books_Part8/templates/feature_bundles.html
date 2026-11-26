@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Book Bundles | PageTurner Books{% endblock %}
+{% block content %}
+<section class="feature-page">
+  <div class="feature-heading"><p class="feature-eyebrow">SAVE WITH SETS</p><h1>Book Bundles</h1><p>Hand-picked books grouped together at one bundle price.</p></div>
+  
+ {% if bundles %}<div class="feature-book-grid">
+    {% for bundle in bundles %}<article class="feature-card"><h2>{{ bundle.name }}</h2><p>{{ bundle.description }}</p><p class="bundle-book-list">{{ bundle.book_titles or 'Books in this bundle' }}</p><p>{{ bundle.book_count }} book(s)</p><strong class="feature-price">{{ bundle.price_paise|money }}</strong></article>{% endfor %}
+  </div>{% else %}<p class="feature-empty">No active bundles are available right now. Please check back soon.</p>{% endif %}
+</section>
+<a href="{{ url_for('shop.home') }}"
+           class="back-home-btn">
+            <span>←</span>
+            Back to Home
+        </a>
+{% endblock %}

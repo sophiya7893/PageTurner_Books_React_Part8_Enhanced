@@ -1,0 +1,156 @@
+
+{% extends "base.html" %}
+
+{% block title %}About Us - PageTurner Books{% endblock %}
+
+{% block content %}
+
+<section class="about-page">
+
+    <!-- HERO SECTION -->
+    <div class="about-hero">
+        <div class="about-hero-content">
+            <span class="about-tag">OUR STORY</span>
+            <h1>Every Book Opens<br>A New <span>World.</span></h1>
+            <p>
+                Welcome to PageTurner Books, your little corner of the
+                internet where stories inspire, knowledge grows, and
+                every reader finds their next favourite book.
+            </p>
+
+            <a href="{{ url_for('shop.home') }}#books"
+               class="about-btn">
+                Explore Our Collection →
+            </a>
+        </div>
+
+        <div class="about-hero-image">
+            <div class="about-image-overlay">
+                <span>READ. DISCOVER. GROW.</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- OUR STORY -->
+    <section class="about-story">
+        <div class="about-story-label">WHO WE ARE</div>
+        <h2>More Than Just a <span>Bookstore</span></h2>
+
+        <p>
+            PageTurner Books is an online bookstore created for curious
+            minds and passionate readers. We bring together books from
+            programming, science, history, fiction, personal development
+            and many other categories.
+        </p>
+
+        <p>
+            Whether you are learning a new skill, exploring a different
+            world through fiction, or looking for inspiration, we make
+            discovering and ordering books simple and enjoyable.
+        </p>
+    </section>
+
+    <!-- OUR VALUES -->
+    <section class="about-values">
+        <div class="about-section-heading">
+            <span>WHAT MAKES US SPECIAL</span>
+            <h2>Our <span>Values</span></h2>
+        </div>
+
+        <div class="about-value-grid">
+
+            <div class="about-value-card">
+                <div class="about-icon">📚</div>
+                <h3>Wide Collection</h3>
+                <p>
+                    Discover books across technology, science,
+                    fiction, history and more.
+                </p>
+            </div>
+
+            <div class="about-value-card">
+                <div class="about-icon">💡</div>
+                <h3>Knowledge & Growth</h3>
+                <p>
+                    Find books that inspire creativity,
+                    learning and personal development.
+                </p>
+            </div>
+
+            <div class="about-value-card">
+                <div class="about-icon">🚚</div>
+                <h3>Easy Shopping</h3>
+                <p>
+                    Enjoy a simple online shopping experience
+                    and convenient book ordering.
+                </p>
+            </div>
+
+            <div class="about-value-card">
+                <div class="about-icon">🎁</div>
+                <h3>Reader Rewards</h3>
+                <p>
+                    Enjoy our rewards programme and discover
+                    more benefits as you shop.
+                </p>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- SHOPPING EXPERIENCE -->
+    <section class="about-highlight">
+        <div>
+            <span>YOUR NEXT CHAPTER STARTS HERE</span>
+            <h2>Find Books That<br>Inspire Your Journey.</h2>
+            <p>
+                Explore our collection, discover exciting titles
+                and make every reading moment special.
+            </p>
+
+            <a href="{{ url_for('shop.home') }}#books"
+               class="about-light-btn">
+                Start Exploring →
+            </a>
+        </div>
+
+        <div class="about-highlight-icon">📖</div>
+    </section>
+
+    <!-- STORE INFORMATION -->
+    <section class="about-information">
+
+        <div class="about-section-heading">
+            <span>GET TO KNOW US</span>
+            <h2>Store <span>Information</span></h2>
+        </div>
+
+        <div class="about-info-grid">
+
+            <div class="about-info-card">
+                <div class="about-icon">🌐</div>
+                <h3>Our Location</h3>
+                <p>Online Bookstore</p>
+                <small>Shop with us from anywhere.</small>
+            </div>
+
+            <div class="about-info-card">
+                <div class="about-icon">🕒</div>
+                <h3>Opening Hours</h3>
+                <p>Online Catalogue: 24/7</p>
+                <small>Browse our collection anytime.</small>
+            </div>
+
+            <div class="about-info-card">
+                <div class="about-icon">❤️</div>
+                <h3>Our Mission</h3>
+                <p>Making Reading Enjoyable</p>
+                <small>Connecting readers with great books.</small>
+            </div>
+
+        </div>
+    </section>
+
+</section>
+
+{% endblock %}

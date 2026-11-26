@@ -1,0 +1,161 @@
+
+{% extends "base.html" %}
+
+{% block title %}
+Login - PageTurner Books
+{% endblock %}
+
+{% block content %}
+
+<div class="user-auth-page">
+
+    <div class="user-auth-card">
+
+        <div class="user-login-icon">📚</div>
+
+        <span class="user-subtitle">PAGETURNER BOOKS</span>
+
+        <h1>Welcome Back</h1>
+
+        <p class="user-description">
+            Sign in to continue your reading journey.
+        </p>
+
+        <form method="POST" action="{{ url_for('auth.login') }}">
+
+            <input
+                type="hidden"
+                name="csrf_token"
+                value="{{ csrf_token() }}"
+            >
+
+            <!-- Email -->
+            <div class="user-form-group">
+
+                <label for="email">Email</label>
+
+                <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    placeholder="Enter your email"
+                    value="{{ request.form.get('email', '') }}"
+                    autocomplete="email"
+                    required
+                >
+
+            </div>
+
+            <!-- Password -->
+            <div class="user-form-group">
+
+                <label for="password">Password</label>
+
+                <div class="password-wrapper">
+
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        placeholder="Enter your password"
+                        autocomplete="current-password"
+                        required
+                    >
+
+                    <span
+                        class="password-eye"
+                        onclick="togglePassword()"
+                        role="button"
+                        tabindex="0"
+                        aria-label="Show password"
+                    >
+                        <i class="fa-solid fa-eye" id="eyeIcon"></i>
+                    </span>
+
+                </div>
+
+            </div>
+
+            <!-- Login Button -->
+            <button type="submit" class="user-login-btn">
+                Login
+                <span>→</span>
+            </button>
+
+        </form>
+
+        <!-- Footer -->
+        <div class="user-auth-footer">
+
+            <p>
+                Don't have an account?
+                <a href="{{ url_for('shop.register') }}">
+                    Create an account
+                </a>
+            </p>
+
+            <p>
+                <a href="{{ url_for('auth.forgot_password') }}">
+                    Forgot your password?
+                </a>
+            </p>
+
+        </div>
+
+        <div class="user-security-note">
+            🔒 Your account is protected
+        </div>
+
+    </div>
+
+</div>
+
+<!-- Password Toggle -->
+<script>
+function togglePassword() {
+
+    const password = document.getElementById("password");
+    const eyeIcon = document.getElementById("eyeIcon");
+
+    if (password.type === "password") {
+
+        password.type = "text";
+
+        eyeIcon.classList.remove("fa-eye");
+        eyeIcon.classList.add("fa-eye-slash");
+
+    } else {
+
+        password.type = "password";
+
+        eyeIcon.classList.remove("fa-eye-slash");
+        eyeIcon.classList.add("fa-eye");
+
+    }
+}
+</script>
+
+{% if lock_remaining %}
+<div class="login-lock-countdown" data-seconds="{{ lock_remaining }}">
+    Too many tries. Try again in <strong id="lock-countdown"></strong>
+</div>
+<script>
+(function () {
+    const box = document.querySelector('.login-lock-countdown');
+    if (!box) return;
+    let remaining = Number(box.dataset.seconds || 0);
+    const output = document.getElementById('lock-countdown');
+    function tick() {
+        const minutes = Math.floor(remaining / 60);
+        const seconds = remaining % 60;
+        output.textContent = `${minutes}:${String(seconds).padStart(2, '0')}`;
+        if (remaining > 0) remaining -= 1;
+        else window.location.reload();
+    }
+    tick();
+    const timer = window.setInterval(tick, 1000);
+    window.addEventListener('pagehide', () => window.clearInterval(timer), { once: true });
+})();
+</script>
+{% endif %}
+{% endblock %}

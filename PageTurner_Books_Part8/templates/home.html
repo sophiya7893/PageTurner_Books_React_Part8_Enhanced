@@ -1,0 +1,1636 @@
+{% extends "base.html" %}
+
+{% from "macros.html" import rating_stars %}
+{% block title %}
+PageTurner Books - Find Your Next Book{% endblock %}
+
+{% block content %}
+
+<!-- =====================================================
+     1. HERO SECTION
+===================================================== -->
+<section class="modern-hero">
+    <div class="modern-hero-inner">
+
+        <!-- LEFT: HERO CONTENT -->
+        <div class="modern-hero-content">
+
+            <span class="modern-hero-label">
+                ✦ YOUR NEXT GREAT READ STARTS HERE
+            </span>
+
+            {% if current_user %}
+                <p class="modern-hero-welcome">
+                    Welcome back, {{ current_user["name"] }}!
+                </p>
+            {% else %}
+                <p class="modern-hero-welcome">
+                    Welcome to PageTurner Books
+                </p>
+            {% endif %}
+
+            <h1>
+                Discover books
+                <span>you'll fall in love with.</span>
+            </h1>
+
+            <p class="modern-hero-description">
+                Explore handpicked favourites, trending titles and
+                inspiring new arrivals. Your next unforgettable read
+                is waiting for you.
+            </p>
+
+            <div class="modern-hero-actions">
+                <a href="#books" class="modern-btn-primary">
+                    Shop Books <span>→</span>
+                </a>
+
+                <a href="#books" class="modern-btn-outline">
+                    Browse Categories
+                </a>
+            </div>
+
+            <div class="modern-hero-features">
+                <span>✦ Handpicked Books</span>
+                <span>✦ Fresh Arrivals</span>
+                <span>✦ Great Reads</span>
+            </div>
+
+        </div>
+
+        <!-- RIGHT: BOOK SHOWCASE -->
+        <div class="modern-hero-showcase">
+
+            <div class="modern-showcase-heading">
+                <span>HANDPICKED FOR YOU</span>
+                <span class="modern-showcase-star">✦</span>
+            </div>
+
+            <div class="modern-book-grid">
+
+                {% for book in books[:3] %}
+
+                    <a href="{{ url_for('shop.book_detail', book_id=book['id']) }}"
+                       class="modern-book-card modern-book-card-{{ loop.index }}">
+
+                        <div class="modern-book-image">
+
+                            {% if book.get('cover_image') %}
+                                <img
+                                    src="{{ url_for('static', filename='images/' ~ book['cover_image']) }}"
+                                    alt="{{ book['title'] }}"
+                                    loading="lazy"
+                                    onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                                >
+                                <div class="modern-book-placeholder" style="display:none;">
+                                    {{ book['title'] }}
+                                </div>
+                            {% else %}
+                                <div class="modern-book-placeholder">
+                                    {{ book['title'] }}
+                                </div>
+                            {% endif %}
+
+                        </div>
+
+                        <div class="modern-book-info">
+                            <span class="modern-book-number">
+                                0{{ loop.index }}
+                            </span>
+                            <h3>{{ book['title'] }}</h3>
+                            <span class="modern-book-view">
+                                View Book →
+                            </span>
+                        </div>
+
+                    </a>
+
+                {% else %}
+
+                    <div class="modern-no-books">
+                        <span>📚</span>
+                        <h3>Your next favourite book awaits.</h3>
+                        <p>Explore our collection and find your next read.</p>
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+            <div class="modern-showcase-footer">
+                <span>TURN THE PAGE</span>
+                <span>DISCOVER SOMETHING NEW ✦</span>
+            </div>
+
+            <div class="modern-floating-badge">
+                <span>✦</span>
+                <div>
+                    <strong>Love Reading?</strong>
+                    <small>You're in the right place.</small>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+</section>
+
+<!-- =====================================================
+     2. PROMOTIONS
+===================================================== -->
+
+<section class="pt-promotions">
+    <div class="container">
+
+        <div class="promo-heading">
+            <span>WHAT'S HAPPENING AT PAGETURNER</span>
+            <h2>Offers you'll love</h2>
+            <p>Discover exciting deals and enjoy your favourite reads.</p>
+        </div>
+
+        <div class="promo-grid">
+
+            <a href="#books" class="promo-card promo-diwali">
+                <div class="promo-top">
+                    <span class="promo-live">● LIVE NOW</span>
+                    <span class="promo-icon">🪔</span>
+                </div>
+
+                <span class="promo-eyebrow">FESTIVE CELEBRATION</span>
+                <h3>Diwali Sale is Live!</h3>
+
+                <p>
+                    Celebrate the festival of lights with special deals on books.
+                </p>
+
+                <span class="promo-link">Explore festive offers →</span>
+            </a>
+
+            <a href="#books" class="promo-card promo-new">
+                <div class="promo-top">
+                    <span class="promo-tag">JUST ARRIVED</span>
+                    <span class="promo-icon">📚</span>
+                </div>
+    <span class="promo-eyebrow">FRESH OFF THE PRESS</span>
+                <h3>New Books Released</h3>
+
+                <p>
+                    Explore new arrivals and discover your next favourite story.
+                </p>
+
+                <span class="promo-link">Discover new books →</span>
+            </a>
+
+            <a href="#books" class="promo-card promo-shipping">
+                <div class="promo-top">
+                    <span class="promo-tag">SPECIAL BENEFIT</span>
+                    <span class="promo-icon">🚚</span>
+                </div>
+
+                <span class="promo-eyebrow">A LITTLE EXTRA FOR YOU</span>
+                <h3>Free Shipping</h3>
+
+                <p>
+                    Enjoy free delivery on every order above ₹500.
+                </p>
+
+                <span class="promo-link">Start shopping →</span>
+            </a>
+<a href="#books" class="promo-card promo-shipping">
+    <div class="promo-top">
+        <span class="promo-tag">LIMITED-TIME OFFER</span>
+        <span class="promo-icon">⚡</span>
+    </div>
+
+    <span class="promo-eyebrow">DON'T MISS OUT</span>
+    <h3>Flash Sale Is Live!</h3>
+
+    <p>
+        Grab your favourite books with exciting limited-time deals.
+    </p>
+
+    <span class="promo-link">Shop flash sale →</span>
+</a>
+    </div>
+        </div>
+    </div>
+</section>
+
+
+<!-- =====================================================
+     3. WINTER SALE COUNTDOWN
+===================================================== -->
+
+<section class="winter-sale-section">
+    <div class="winter-sale-banner">
+
+        <div class="winter-sale-content">
+            <span class="winter-sale-label">
+                ❄ PAGETURNER WINTER SPECIAL ❄
+            </span>
+
+            <h2>Winter Reading Festival</h2>
+
+            <p>
+                Cozy up with your favourite books this winter.
+                Discover exciting offers and enjoy your reading journey.
+            </p>
+
+            <div class="winter-countdown" id="winter-countdown">
+
+                <div class="countdown-unit">
+                    <strong id="winter-days">00</strong>
+                    <span>Days</span>
+                </div>
+
+                <div class="countdown-unit">
+                    <strong id="winter-hours">00</strong>
+                    <span>Hours</span>
+                </div>
+
+                <div class="countdown-unit">
+                    <strong id="winter-minutes">00</strong>
+                    <span>Minutes</span>
+                </div>
+
+                <div class="countdown-unit">
+                    <strong id="winter-seconds">00</strong>
+                    <span>Seconds</span>
+                </div>
+
+            </div>
+
+            <p id="winter-sale-message">
+                The winter sale starts soon!
+            </p>
+
+            <a href="#books" class="winter-sale-button">
+                Explore Books →
+            </a>
+        </div>
+    </div>
+</section>
+
+
+<!-- =====================================================
+     4. RECENTLY VIEWED - SERVER DATA
+===================================================== -->
+
+{% if recent_books %}
+<section class="recently-viewed feature-page">
+    <div class="page-container">
+
+        <div class="section-heading">
+            <span class="section-eyebrow">YOUR READING JOURNEY</span>
+            <h2>Recently Viewed</h2>
+        </div>
+
+        <div class="feature-book-grid">
+            {% for recent in recent_books %}
+                <article class="feature-card">
+
+                    <a href="{{ url_for('shop.book_detail', book_id=recent.id) }}">
+                        <strong>{{ recent.title }}</strong>
+                    </a>
+
+                    <p>{{ recent.author }}</p>
+                    <span>{{ recent.price_paise|money }}</span>
+
+                    <a href="{{ url_for('shop.book_detail', book_id=recent.id) }}">
+                        View Details →
+                    </a>
+
+                </article>
+            {% endfor %}
+        </div>
+
+    </div>
+</section>
+{% endif %}
+
+
+<!-- =====================================================
+     5. BOOK COLLECTION
+===================================================== -->
+
+<section class="collection-section" id="books">
+    <div class="page-container">
+
+        <!-- COLLECTION HEADER -->
+
+        <div class="collection-header">
+            <div>
+                <span class="section-eyebrow">OUR COLLECTION</span>
+
+                <h2>
+                    {% if q %}
+                        Search results
+                    {% elif selected_category %}
+                        {{ selected_category }} Books
+                    {% else %}
+                        Browse Books
+                    {% endif %}
+                </h2>
+
+                <p class="result-count">
+                    Showing {{ total_books }} books
+                </p>
+            </div>
+
+           
+        </div>
+
+
+        <!-- SEARCH AND FILTER -->
+
+        <form method="GET"
+              action="{{ url_for('shop.home') }}"
+              class="book-toolbar">
+
+            <div class="search-box">
+                <input
+                    type="search"
+                    id="live-book-search"
+                    name="q"
+                    value="{{ q }}"
+                    placeholder="Search by book title or author..."
+                    aria-label="Search books"
+                >
+            </div>
+
+
+            <!-- CATEGORY FILTER -->
+
+            <fieldset class="category-filter-options">
+                <legend>Explore Categories</legend>
+
+                <div class="category-filter-list">
+
+                    {% for category in categories %}
+                        {% set category_name = category['name']|lower %}
+
+                        {% if 'fiction' in category_name %}
+                            {% set category_icon = '📖' %}
+                        {% elif 'romance' in category_name %}
+                            {% set category_icon = '💜' %}
+                        {% elif 'mystery' in category_name or 'thriller' in category_name %}
+                            {% set category_icon = '🔍' %}
+                        {% elif 'science' in category_name %}
+                            {% set category_icon = '🔬' %}
+                        {% elif 'biography' in category_name %}
+                            {% set category_icon = '👤' %}
+                        {% elif 'fantasy' in category_name %}
+                            {% set category_icon = '🪄' %}
+                        {% elif 'history' in category_name %}
+                            {% set category_icon = '🏛️' %}
+                        {% elif 'technology' in category_name or 'programming' in category_name %}
+                            {% set category_icon = '💻' %}
+                        {% elif 'business' in category_name %}
+                            {% set category_icon = '💼' %}
+                        {% elif 'children' in category_name or 'kids' in category_name %}
+                            {% set category_icon = '🧸' %}
+                        {% elif 'self' in category_name or 'motivation' in category_name %}
+                            {% set category_icon = '🌱' %}
+                        {% else %}
+                            {% set category_icon = '📚' %}
+                        {% endif %}
+
+                        <label class="category-filter-option">
+                            <input
+                                type="checkbox"
+                                name="category"
+                                value="{{ category['name'] }}"
+                                {% if category['name'] in selected_categories %}checked{% endif %}
+                            >
+
+                            <span class="category-icon">
+                                {{ category_icon }}
+                            </span>
+
+                            <span class="category-filter-name">
+                                {{ category['name'] }}
+                            </span>
+                        </label>
+
+                    {% endfor %}
+
+                </div>
+            </fieldset>
+
+
+            <!-- SORT OPTIONS -->
+
+            <div class="sort-box">
+                <select name="sort" aria-label="Sort books">
+
+                    <option value="title_asc"
+                        {% if sort == "title_asc" %}selected{% endif %}>
+                        Title A-Z
+                    </option>
+
+                    <option value="title_desc"
+                        {% if sort == "title_desc" %}selected{% endif %}>
+                        Title Z-A
+                    </option>
+
+                    <option value="price_asc"
+                        {% if sort == "price_asc" %}selected{% endif %}>
+                        Price Low to High
+                    </option>
+
+                    <option value="price_desc"
+                        {% if sort == "price_desc" %}selected{% endif %}>
+                        Price High to Low
+                    </option>
+
+                    <option value="newest"
+                        {% if sort == "newest" %}selected{% endif %}>
+                        Newest
+                    </option>
+
+                    <option value="rating_desc"
+                        {% if sort == "rating_desc" %}selected{% endif %}>
+                        Highest Rated
+                    </option>
+
+                </select>
+            </div>
+
+            <button type="submit" class="shop-btn shop-btn-primary">
+                Search
+            </button>
+
+        </form>
+
+
+        <!-- ACTIVE FILTERS -->
+
+        {% if q or selected_categories %}
+            <div class="active-filters">
+
+                {% if q %}
+                    <span class="filter-chip">
+                        Search: <strong>{{ q }}</strong>
+                    </span>
+                {% endif %}
+
+                {% if selected_categories %}
+                    <span class="filter-chip">
+                        Categories:
+                        <strong>{{ selected_categories|join(', ') }}</strong>
+                    </span>
+                {% endif %}
+
+                <a href="{{ url_for('shop.home') }}"
+                   class="clear-filter-link">
+                    Clear filters
+                </a>
+
+            </div>
+        {% endif %}
+
+
+        <!-- CATALOG SHORTCUTS -->
+
+        <div class="catalog-shortcuts">
+
+            <a href="{{ url_for('features.bundles') }}">
+                Explore book bundles →
+            </a>
+
+            {% if current_user %}
+
+                <a href="{{ url_for('features.request_book') }}">
+                    Request a book →
+                </a>
+
+                <a href="{{ url_for('shop.wishlist') }}">
+                    ❤️ My Wishlist →
+                </a>
+
+                <a href="{{ url_for('features.recommendations_page') }}">
+                    <i class="fas fa-book-reader"></i>
+                    Recommendations →
+                </a>
+
+            {% endif %}
+
+        </div>
+
+
+        <!-- COMPARE BOOKS -->
+
+        {% if books %}
+
+            <form id="compare-books-form"
+                  method="POST"
+                  action="{{ url_for('features.compare_books') }}">
+
+                <input
+                    type="hidden"
+                    name="_csrf_token"
+                    value="{{ csrf_token() }}"
+                >
+
+                <button type="submit"
+                        class="shop-btn shop-btn-secondary">
+                    Compare Selected Books (Choose 2)
+                </button>
+
+            </form>
+
+
+            <!-- CATALOG CONTROLS -->
+
+            <div class="catalog-enhancements">
+
+                <div class="catalog-view-controls"
+                     role="group"
+                     aria-label="Book layout">
+
+                    <button type="button"
+                            class="btn btn-secondary is-active"
+                            data-view-mode="grid">
+                        Grid
+                    </button>
+
+                    <button type="button"
+                            class="btn btn-secondary"
+                            data-view-mode="list">
+                        List
+                    </button>
+
+                </div>
+
+
+                <label class="catalog-price-filter">
+
+                    <span id="price-filter-label">
+                        Up to all prices
+                    </span>
+
+                    <input
+                        type="range"
+                        id="book-price-filter"
+                        min="0"
+                        max="{{ max_price_paise|default(0) }}"
+                        value="{{ max_price_paise|default(0) }}"
+                        step="1000"
+                    >
+
+                </label>
+
+
+                <div class="catalog-client-sort"
+                     role="group"
+                     aria-label="Sort visible books">
+
+                    <button type="button"
+                            class="btn btn-secondary"
+                            data-client-sort="title">
+                        A to Z
+                    </button>
+
+                    <button type="button"
+                            class="btn btn-secondary"
+                            data-client-sort="price-asc">
+                        Price low to high
+                    </button>
+
+                    <button type="button"
+                            class="btn btn-secondary"
+                            data-client-sort="price-desc">
+                        Price high to low
+                    </button>
+
+                </div>
+
+            </div>
+
+
+            <!-- SKELETON LOADING -->
+
+            <div class="skeleton-grid" aria-hidden="true">
+                {% for n in range(6) %}
+                    <div class="skeleton-card">
+                        <span></span>
+                        <i></i>
+                        <i></i>
+                    </div>
+                {% endfor %}
+            </div>
+
+
+            <!-- BOOK GRID -->
+
+            <div class="book-grid" id="book-grid">
+
+                {% for book in books %}
+
+                    <article
+                        class="book-card"
+                        data-book-card
+                        data-title="{{ book['title']|lower }}"
+                        data-price="{{ book['price_paise']|int }}"
+                        data-description="{{ (book.get('description') or '')|e }}"
+                        data-author="{{ book['author']|e }}"
+                        data-image="{{ url_for('static', filename='images/' ~ book['cover_image']) if book.get('cover_image') else url_for('static', filename='images/book-placeholder.svg') }}"
+                        data-url="{{ url_for('shop.book_detail', book_id=book['id']) }}"
+                    >
+
+                        <!-- COMPARE CHECKBOX -->
+
+                        <label class="compare-select">
+                            <input
+                                type="checkbox"
+                                name="book_ids"
+                                value="{{ book['id'] }}"
+                                form="compare-books-form"
+                            >
+                            Compare
+                        </label>
+
+
+                        <!-- BOOK COVER -->
+
+                        <div class="book-cover-wrapper">
+
+                            {% if book.get('is_new_arrival') %}
+                                <span class="feature-ribbon">
+                                    New
+                                </span>
+                            {% endif %}
+
+                            {% if book.get('coming_soon') %}
+                                <span class="feature-ribbon coming-soon-ribbon">
+                                    Coming Soon
+                                </span>
+                            {% endif %}
+
+                            <a href="{{ url_for('shop.book_detail', book_id=book['id']) }}">
+
+                                {% if book.get('cover_image') %}
+
+                                    <img
+                                        src="{{ url_for('static', filename='images/' ~ book['cover_image']) }}"
+                                        alt="{{ book['title'] }}"
+                                        class="book-cover"
+                                        loading="lazy"
+                                        onerror="showCoverPlaceholder(this)"
+                                    >
+
+                                {% else %}
+
+                                    <div class="book-cover cover-placeholder">
+                                        {{ book['title'] }}
+                                    </div>
+
+                                {% endif %}
+
+                            </a>
+
+
+                            <!-- WISHLIST -->
+
+                            {% if current_user %}
+
+                                <form method="POST"
+                                      action="{{ url_for('shop.toggle_wishlist', book_id=book['id']) }}"
+                                      class="wishlist-heart-form">
+
+                                    <input
+                                        type="hidden"
+                                        name="_csrf_token"
+                                        value="{{ csrf_token() }}"
+                                    >
+
+                                    <button
+                                        type="submit"
+                                        class="wishlist-heart {% if book['id'] in (wishlist_ids|default([])) %}active{% endif %}"
+                                        title="Add to Wishlist"
+                                        aria-label="Add to Wishlist"
+                                    >
+
+                                        {% if book['id'] in (wishlist_ids|default([])) %}
+                                            ♥
+                                        {% else %}
+                                            ♡
+                                        {% endif %}
+
+                                    </button>
+
+                                </form>
+
+                            {% endif %}
+
+                        </div>
+
+
+                        <!-- BOOK INFORMATION -->
+
+                        <div class="book-card-body">
+
+                            <h3>
+                                <a href="{{ url_for('shop.book_detail', book_id=book['id']) }}">
+                                    {{ book['title'] }}
+                                </a>
+                            </h3>
+
+
+                            <!-- AUTHOR -->
+
+                            <p class="book-author">
+                                <a href="{{ url_for('features.author_page', name=book['author']) }}">
+                                    {{ book['author'] }}
+                                </a>
+                            </p>
+
+
+                            <!-- DESCRIPTION -->
+
+                            <p class="book-card-description">
+
+                                {% set description = book.get('description') or '' %}
+
+                                {{ description[:100] }}
+
+                                {% if description|length > 100 %}
+                                    ...
+                                {% endif %}
+
+                            </p>
+
+
+                            <!-- RATINGS -->
+
+                            <div class="book-rating">
+                                {{ rating_stars(book.get('average_rating', 0), book.get('review_count', 0)) }}
+                            </div>
+
+
+                            <!-- BOOK DETAILS -->
+
+                            <a href="{{ url_for('shop.book_detail', book_id=book['id']) }}"
+                               class="book-details-link">
+                                View Details →
+                            </a>
+
+
+                            <!-- QUICK VIEW -->
+
+                            <button type="button"
+                                    class="quick-view-trigger btn btn-secondary"
+                                    data-quick-view>
+                                Quick view
+                            </button>
+
+
+                            <!-- PRICE -->
+
+                            <div class="book-card-footer">
+
+                                <strong class="book-price">
+                                    {{ book['price_paise']|money }}
+                                </strong>
+
+                                {% if book.get('regular_price_paise') is not none
+                                      and book.get('regular_price_paise')|int > book['price_paise']|int %}
+
+                                    <del class="regular-book-price">
+                                        {{ book['regular_price_paise']|money }}
+                                    </del>
+
+                                    <span class="sale-badge">
+                                        SPECIAL PRICE
+                                    </span>
+
+                                {% endif %}
+
+                            </div>
+
+
+                            <!-- STOCK STATUS -->
+
+                            {% if book['available_stock']|int == 0 %}
+
+                                <span class="stock-badge out-of-stock">
+                                    Out of Stock
+                                </span>
+
+                            {% elif book['available_stock']|int <= low_stock_limit %}
+
+                                <span class="stock-badge low-stock">
+                                    Only {{ book['available_stock'] }} left
+                                </span>
+
+                            {% else %}
+
+                                <span class="stock-badge in-stock">
+                                    In Stock
+                                </span>
+
+                            {% endif %}
+
+
+                            <!-- ADD TO CART -->
+
+                            {% if book.get('coming_soon') %}
+
+                                <span class="stock-badge coming-soon-badge">
+                                    Available {{ book['release_date'] }}
+                                </span>
+
+                            {% elif book['available_stock']|int > 0 %}
+
+                                <form method="POST"
+                                      action="{{ url_for('shop.add_to_cart', book_id=book['id']) }}"
+                                      class="book-card-cart-form">
+
+                                    <input
+                                        type="hidden"
+                                        name="_csrf_token"
+                                        value="{{ csrf_token() }}"
+                                    >
+
+                                    <input
+                                        type="hidden"
+                                        name="quantity"
+                                        value="1"
+                                    >
+
+                                    <button type="submit"
+                                            class="shop-btn shop-btn-primary">
+                                        Add to Cart
+                                    </button>
+
+                                </form>
+
+                            {% else %}
+
+                                <button type="button"
+                                        class="shop-btn shop-btn-disabled"
+                                        disabled>
+                                    Out of Stock
+                                </button>
+
+                            {% endif %}
+
+                        </div>
+
+                    </article>
+
+                {% endfor %}
+
+            </div>
+
+
+            <!-- PAGINATION -->
+
+            {% if total_pages > 1 %}
+
+                <nav class="pagination" aria-label="Book pages">
+
+                    {% if page > 1 %}
+
+                        <a href="{{ url_for(
+                            'shop.home',
+                            page=page-1,
+                            q=q,
+                            category=selected_categories,
+                            sort=sort
+                        ) }}"
+                           class="pagination-link">
+                            ← Previous
+                        </a>
+
+                    {% endif %}
+
+
+                    {% for page_number in range(1, total_pages + 1) %}
+
+                        <a href="{{ url_for(
+                            'shop.home',
+                            page=page_number,
+                            q=q,
+                            category=selected_categories,
+                            sort=sort
+                        ) }}"
+                           class="pagination-link {% if page_number == page %}active{% endif %}">
+
+                            {{ page_number }}
+
+                        </a>
+
+                    {% endfor %}
+
+
+                    {% if page < total_pages %}
+
+                        <a href="{{ url_for(
+                            'shop.home',
+                            page=page+1,
+                            q=q,
+                            category=selected_categories,
+                            sort=sort
+                        ) }}"
+                           class="pagination-link">
+                            Next →
+                        </a>
+
+                    {% endif %}
+
+                </nav>
+
+            {% endif %}
+
+        {% else %}
+
+            <!-- EMPTY STATE -->
+
+            <div class="empty-state">
+
+                <div class="empty-state-icon">📚</div>
+
+                <h3>No books found</h3>
+
+                <p>
+                    We couldn't find any books matching your search.
+                    Try another title, author or category.
+                </p>
+
+                <a href="{{ url_for('shop.home') }}"
+                   class="shop-btn shop-btn-primary">
+                    View All Books
+                </a>
+
+            </div>
+
+        {% endif %}
+
+    </div>
+</section>
+
+
+<!-- =====================================================
+     6. READER BENEFITS
+===================================================== -->
+
+<section class="pt-benefits-section">
+
+    <div class="pt-section-heading">
+        <span class="pt-eyebrow">THE PAGETURNER EXPERIENCE</span>
+        <h2>A Little More for Every Reader</h2>
+        <p>Enjoy a comfortable and rewarding book-shopping experience.</p>
+    </div>
+
+    <div class="pt-benefits-grid">
+
+        <article class="pt-benefit-card">
+            <span>🚚</span>
+            <h3>Free Delivery</h3>
+            <p>Free delivery on orders above ₹500.</p>
+        </article>
+
+        <article class="pt-benefit-card">
+            <span>🔒</span>
+            <h3>Secure Shopping</h3>
+            <p>Enjoy a secure shopping experience.</p>
+        </article>
+
+        <article class="pt-benefit-card">
+            <span>❤️</span>
+            <h3>Your Wishlist</h3>
+            <p>Save your favourite books for later.</p>
+
+            {% if current_user %}
+                <a href="{{ url_for('shop.wishlist') }}">
+                    Explore Wishlist →
+                </a>
+            {% else %}
+                <a href="{{ url_for('auth.login') }}">
+                    Sign In →
+                </a>
+            {% endif %}
+        </article>
+
+        <article class="pt-benefit-card">
+            <span>🎁</span>
+            <h3>Book Bundles</h3>
+            <p>Discover collections of books.</p>
+            <a href="{{ url_for('features.bundles') }}">
+                Explore Bundles →
+            </a>
+        </article>
+
+    </div>
+</section>
+
+
+<!-- =====================================================
+     7. TOP RATED BOOKS
+===================================================== -->
+
+<section class="pt-featured-section pt-rated-section">
+
+    <div class="pt-section-heading">
+        <span class="pt-eyebrow">READERS' FAVOURITES</span>
+        <h2>Top Rated Books</h2>
+        <p>Explore books with the highest customer ratings.</p>
+    </div>
+
+    <div class="pt-mini-book-grid">
+
+        {% for book in books|sort(attribute='average_rating', reverse=true) %}
+
+            {% if loop.index <= 4 %}
+
+                <a class="pt-mini-book"
+                   href="{{ url_for('shop.book_detail', book_id=book['id']) }}">
+
+                    {% if book.get('cover_image') %}
+
+                        <img
+                            loading="lazy"
+                            src="{{ url_for('static', filename='images/' ~ book['cover_image']) }}"
+                            alt="{{ book['title'] }}"
+                        >
+
+                    {% else %}
+
+                        <div class="pt-mini-cover">
+                            {{ book['title'] }}
+                        </div>
+
+                    {% endif %}
+
+                    <div>
+                        <h3>{{ book['title'] }}</h3>
+                        <p>{{ book['author'] }}</p>
+
+                        <div class="pt-mini-rating">
+                            {{ rating_stars(
+                                book.get('average_rating', 0),
+                                book.get('review_count', 0)
+                            ) }}
+                        </div>
+
+                        <strong>{{ book['price_paise']|money }}</strong>
+                    </div>
+
+                </a>
+
+            {% endif %}
+
+        {% else %}
+
+            <p class="pt-empty-note">
+                No rated books are available yet.
+            </p>
+
+        {% endfor %}
+
+    </div>
+</section>
+
+
+<!-- =====================================================
+     8. BOOK OF THE WEEK
+===================================================== -->
+
+{% if books %}
+
+<section class="pt-book-week">
+
+    <div class="pt-book-week-content">
+
+        <span class="pt-eyebrow">THIS WEEK'S PICK</span>
+
+        <h2>📖 Book of the Week</h2>
+
+        <p>
+            Take a moment to discover a new story and perspective.
+        </p>
+
+        <h3>{{ books[0]['title'] }}</h3>
+
+        <p>By {{ books[0]['author'] }}</p>
+
+        <strong>{{ books[0]['price_paise']|money }}</strong>
+
+        <a href="{{ url_for('shop.book_detail', book_id=books[0]['id']) }}"
+           class="pt-action-button">
+            Discover This Book →
+        </a>
+
+    </div>
+
+    <div class="pt-book-week-art">📚</div>
+
+</section>
+
+{% endif %}
+
+
+<!-- =====================================================
+     9. AUTHOR SPOTLIGHT
+===================================================== -->
+
+{% if books %}
+
+<section class="pt-author-section">
+
+    <div class="pt-section-heading">
+        <span class="pt-eyebrow">MEET THE STORYTELLERS</span>
+        <h2>Author Spotlight</h2>
+        <p>Discover the writers behind your favourite stories.</p>
+    </div>
+
+    <article class="pt-author-card">
+
+        <div class="pt-author-avatar">✍️</div>
+
+        <div>
+            <span class="pt-eyebrow">FEATURED AUTHOR</span>
+
+            <h3>{{ books[0]['author'] }}</h3>
+
+            <p>
+                Explore books and stories from this author.
+            </p>
+
+            <a href="{{ url_for(
+                'features.author_page',
+                name=books[0]['author']
+            ) }}">
+                Explore Author's Books →
+            </a>
+        </div>
+
+    </article>
+
+</section>
+
+{% endif %}
+
+
+<!-- =====================================================
+     10. MONTHLY READING CHALLENGE
+===================================================== -->
+
+<section class="pt-challenge-section">
+
+    <div class="pt-challenge-card">
+
+        <div>
+            <span class="pt-eyebrow">YOUR READING JOURNEY</span>
+
+            <h2>📚 Monthly Reading Challenge</h2>
+
+            <p>
+                Set a reading goal and celebrate every book you finish.
+            </p>
+        </div>
+
+        <div class="pt-challenge-controls">
+
+            <label for="reading-goal">
+                Your monthly goal
+            </label>
+
+            <select id="reading-goal">
+                <option value="2">2 books</option>
+                <option value="4" selected>4 books</option>
+                <option value="6">6 books</option>
+                <option value="8">8 books</option>
+                <option value="10">10 books</option>
+            </select>
+
+            <label for="books-completed">
+                Books completed
+            </label>
+
+            <input
+                type="number"
+                id="books-completed"
+                min="0"
+                max="10"
+                value="0"
+            >
+
+            <div class="pt-progress-track">
+                <div id="reading-progress"></div>
+            </div>
+
+            <p id="reading-progress-text">
+                0 of 4 books completed
+            </p>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- =====================================================
+     11. CUSTOMER SERVICE SHORTCUTS
+===================================================== -->
+
+<section class="pt-service-section">
+
+    <div class="pt-section-heading">
+        <span class="pt-eyebrow">HERE TO HELP</span>
+        <h2>Your Shopping Support</h2>
+    </div>
+
+    <div class="pt-service-grid">
+
+        <a href="{{ url_for('shop.orders') if current_user else url_for('auth.login') }}"
+           class="pt-service-card">
+
+            <span>📦</span>
+            <h3>Order Tracking</h3>
+            <p>
+                Visit your orders to check order details and status.
+            </p>
+
+        </a>
+
+        <a href="{{ url_for('shop.wishlist') if current_user else url_for('auth.login') }}"
+           class="pt-service-card">
+
+            <span>❤️</span>
+            <h3>Saved Books</h3>
+            <p>
+                Find the books you have saved in your wishlist.
+            </p>
+
+        </a>
+
+        <a href="{{ url_for('features.request_book') if current_user else url_for('auth.login') }}"
+           class="pt-service-card">
+
+            <span>📚</span>
+            <h3>Request a Book</h3>
+            <p>
+                Request a title that you cannot find in our store.
+            </p>
+
+        </a>
+
+        <a href="{{ url_for('features.bundles') }}"
+           class="pt-service-card">
+
+            <span>🎁</span>
+            <h3>Book Bundles</h3>
+            <p>
+                Explore collections for your next reading journey.
+            </p>
+
+        </a>
+
+    </div>
+
+</section>
+
+
+<!-- =====================================================
+     12. RECENTLY VIEWED - CLIENT SIDE
+===================================================== -->
+
+<section class="recently-viewed-section"
+         id="recently-viewed-section"
+         hidden>
+
+    <div class="page-container">
+
+        <div class="section-heading">
+            <span class="section-eyebrow">
+                PICK UP WHERE YOU LEFT OFF
+            </span>
+
+            <h2>Recently Viewed</h2>
+        </div>
+
+        <div class="recently-viewed-grid"
+             id="recently-viewed-grid">
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- =====================================================
+     13. FAQ SECTION
+===================================================== -->
+
+<section class="home-faq">
+
+    <div class="home-faq-inner">
+
+        <div class="section-heading">
+
+            <span class="section-eyebrow">HELP CENTRE</span>
+
+            <h2>Frequently Asked Questions</h2>
+
+            <p>
+                Find answers to common questions about PageTurner Books.
+            </p>
+
+        </div>
+
+        <div class="faq-list">
+
+            <details class="faq-item">
+                <summary>How can I purchase a book?</summary>
+                <p>
+                    Browse the book collection, select your favourite book,
+                    add it to your cart and continue to checkout.
+                </p>
+            </details>
+
+            <details class="faq-item">
+                <summary>How can I track my orders?</summary>
+                <p>
+                    Sign in to your account and open the My Orders section
+                    to view your order information.
+                </p>
+            </details>
+
+            <details class="faq-item">
+                <summary>Can I add books to my wishlist?</summary>
+                <p>
+                    Yes. Sign in to your account and use the wishlist
+                    option to save books for later.
+                </p>
+            </details>
+
+            <details class="faq-item">
+                <summary>Are discounts available?</summary>
+                <p>
+                    PageTurner may offer special deals and seasonal
+                    discounts on selected books.
+                </p>
+            </details>
+
+            <details class="faq-item">
+                <summary>Can I request a book?</summary>
+                <p>
+                    Yes. Sign in to your account and use the Request a Book
+                    option if you cannot find a book in the collection.
+                </p>
+            </details>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- =====================================================
+     14. NEED HELP SECTION
+===================================================== -->
+
+<section class="home-help">
+
+    <div class="home-help-inner">
+
+        <span class="section-eyebrow">WE ARE HERE FOR YOU</span>
+
+        <h2>Need Help?</h2>
+
+        <p>
+            We want your shopping experience to be simple and enjoyable.
+        </p>
+
+        <div class="home-help-cards">
+
+            <!-- ORDERS -->
+
+            <div class="home-help-card">
+
+                <div class="help-icon">📦</div>
+
+                <h3>My Orders</h3>
+
+                <p>
+                    Check your previous purchases and order details.
+                </p>
+
+                {% if current_user %}
+                    <a href="{{ url_for('shop.orders') }}">
+                        View My Orders →
+                    </a>
+                {% else %}
+                    <a href="{{ url_for('auth.login') }}">
+                        Sign In →
+                    </a>
+                {% endif %}
+
+            </div>
+
+
+            <!-- WISHLIST -->
+
+            <div class="home-help-card">
+
+                <div class="help-icon">❤️</div>
+
+                <h3>My Wishlist</h3>
+
+                <p>
+                    Keep your favourite books saved in one place.
+                </p>
+
+                {% if current_user %}
+                    <a href="{{ url_for('shop.wishlist') }}">
+                        Open Wishlist →
+                    </a>
+                {% else %}
+                    <a href="{{ url_for('auth.login') }}">
+                        Sign In →
+                    </a>
+                {% endif %}
+
+            </div>
+
+
+            <!-- BOOK BUNDLES -->
+
+            <div class="home-help-card">
+
+                <div class="help-icon">📚</div>
+
+                <h3>Book Bundles</h3>
+
+                <p>
+                    Discover book collections and explore more reading options.
+                </p>
+
+                <a href="{{ url_for('features.bundles') }}">
+                    Explore Bundles →
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- =====================================================
+     15. COVER IMAGE FALLBACK
+===================================================== -->
+
+<script>
+function showCoverPlaceholder(image) {
+    const placeholder = document.createElement("div");
+
+    placeholder.className = "book-cover cover-placeholder";
+
+    placeholder.textContent =
+        image.getAttribute("alt") || "Book Cover";
+
+    image.replaceWith(placeholder);
+}
+</script>
+
+
+<!-- =====================================================
+     16. WINTER SALE COUNTDOWN
+===================================================== -->
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const saleStart = new Date("2026-12-01T00:00:00");
+
+    const daysElement = document.getElementById("winter-days");
+    const hoursElement = document.getElementById("winter-hours");
+    const minutesElement = document.getElementById("winter-minutes");
+    const secondsElement = document.getElementById("winter-seconds");
+    const messageElement = document.getElementById("winter-sale-message");
+
+    if (
+        !daysElement ||
+        !hoursElement ||
+        !minutesElement ||
+        !secondsElement ||
+        !messageElement
+    ) {
+        return;
+    }
+
+    function updateCountdown() {
+
+        const now = new Date();
+        const difference = saleStart - now;
+
+        if (difference <= 0) {
+
+            daysElement.textContent = "00";
+            hoursElement.textContent = "00";
+            minutesElement.textContent = "00";
+            secondsElement.textContent = "00";
+
+            messageElement.textContent =
+                "🎉 Winter Sale is now live!";
+
+            return;
+        }
+
+        const days = Math.floor(
+            difference / (1000 * 60 * 60 * 24)
+        );
+
+        const hours = Math.floor(
+            (difference / (1000 * 60 * 60)) % 24
+        );
+
+        const minutes = Math.floor(
+            (difference / (1000 * 60)) % 60
+        );
+
+        const seconds = Math.floor(
+            (difference / 1000) % 60
+        );
+
+        daysElement.textContent =
+            String(days).padStart(2, "0");
+
+        hoursElement.textContent =
+            String(hours).padStart(2, "0");
+
+        minutesElement.textContent =
+            String(minutes).padStart(2, "0");
+
+        secondsElement.textContent =
+            String(seconds).padStart(2, "0");
+
+        messageElement.textContent =
+            "The winter sale starts soon!";
+    }
+
+    updateCountdown();
+
+    const countdownTimer = setInterval(updateCountdown, 1000);
+
+});
+</script>
+
+
+<!-- =====================================================
+     17. MONTHLY READING CHALLENGE INTERACTION
+===================================================== -->
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const goal = document.getElementById("reading-goal");
+    const completed = document.getElementById("books-completed");
+    const progress = document.getElementById("reading-progress");
+    const progressText = document.getElementById("reading-progress-text");
+
+    function updateReadingProgress() {
+
+        if (!goal || !completed || !progress || !progressText) {
+            return;
+        }
+
+        const target = Number(goal.value);
+
+        const finished = Math.max(
+            0,
+            Math.min(Number(completed.value) || 0, target)
+        );
+
+        completed.value = finished;
+
+        const percentage = target > 0
+            ? (finished / target) * 100
+            : 0;
+
+        progress.style.width = percentage + "%";
+
+        progressText.textContent =
+            finished + " of " + target + " books completed";
+    }
+
+    if (goal && completed) {
+
+        goal.addEventListener("change", updateReadingProgress);
+
+        completed.addEventListener("input", updateReadingProgress);
+
+        updateReadingProgress();
+    }
+
+});
+</script>
+
+{% endblock %}

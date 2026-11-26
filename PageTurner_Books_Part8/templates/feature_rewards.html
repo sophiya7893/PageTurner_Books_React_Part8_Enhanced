@@ -1,0 +1,97 @@
+
+{% extends "base.html" %}
+
+{% block title %}My Rewards | PageTurner Books{% endblock %}
+
+{% block content %}
+
+<section class="rewards-page">
+
+    <div class="rewards-header">
+        <span class="rewards-eyebrow">PAGETURNER REWARDS</span>
+        <h1>My Rewards</h1>
+        <p>Every book you read brings you closer to something special.</p>
+    </div>
+
+    <div class="rewards-card">
+        <div class="rewards-card-content">
+            <div>
+                <span class="rewards-label">AVAILABLE POINTS</span>
+                <h2>{{ points }} <small>pts</small></h2>
+                <p>Keep shopping and earn more rewards!</p>
+            </div>
+            <div class="rewards-icon">✦</div>
+        </div>
+        <div class="rewards-card-footer">
+            <span>PageTurner Loyalty Program</span>
+            <span>★ Member Rewards</span>
+        </div>
+    </div>
+
+    <div class="rewards-info">
+        <h2>How to earn rewards</h2>
+        <div class="rewards-info-grid">
+            <div class="rewards-info-item">
+                <span>📚</span>
+                <h3>Shop Books</h3>
+                <p>Earn points on eligible purchases.</p>
+            </div>
+            <div class="rewards-info-item">
+                <span>🎁</span>
+                <h3>Collect Points</h3>
+                <p>Your earned points appear in your rewards balance.</p>
+            </div>
+            <div class="rewards-info-item">
+                <span>⭐</span>
+                <h3>Enjoy Rewards</h3>
+                <p>Use eligible points when redemption is available.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="rewards-history">
+        <div class="rewards-history-heading">
+            <div>
+                <span class="rewards-eyebrow">YOUR ACTIVITY</span>
+                <h2>Points History</h2>
+            </div>
+            <span class="history-count">{{ rewards|length }} transactions</span>
+        </div>
+
+        <div class="rewards-list">
+            {% for item in rewards %}
+            <div class="rewards-row">
+                <div class="rewards-row-icon">
+                    {% if item.points > 0 %}＋{% else %}−{% endif %}
+                </div>
+                <div class="rewards-row-details">
+                    <strong>{{ item.reason|title }}</strong>
+                    <p>
+                        {{ item.created_at }}
+                        {% if item.order_id %}
+                        · Order #{{ item.order_id }}
+                        {% endif %}
+                    </p>
+                </div>
+                <strong class="points-value {% if item.points < 0 %}points-used{% else %}points-earned{% endif %}">
+                    {{ '+' if item.points > 0 else '' }}{{ item.points }} pts
+                </strong>
+            </div>
+            {% else %}
+            <div class="rewards-empty">
+                <span>📖</span>
+                <h3>No rewards activity yet</h3>
+                <p>Place an eligible order to start collecting points.</p>
+                <a href="{{ url_for('shop.home') }}">Explore Books</a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+</section>
+ <a href="{{ url_for('shop.home') }}" class="back-home-btn">
+    <span>←</span>
+    Back to Home
+</a>
+
+{% endblock %}

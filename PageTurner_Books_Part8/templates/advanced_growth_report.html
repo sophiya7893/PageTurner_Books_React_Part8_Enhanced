@@ -1,0 +1,152 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Monthly Growth Report | PageTurner Books{% endblock %}
+
+{% block content %}
+
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/growth_report.css') }}">
+
+<section class="growth-page">
+
+    <div class="growth-container">
+
+        <!-- Back to Dashboard -->
+        <a href="{{ url_for('admin.admin_dashboard') }}"
+           class="growth-back-button">
+            <span>←</span> Back to Dashboard
+        </a>
+
+        <!-- Page Header -->
+        <header class="growth-header">
+            <div>
+                <span class="growth-eyebrow">PAGETURNER BOOKS · ADMIN ANALYTICS</span>
+                <h1>Monthly Growth Report</h1>
+                <p>
+                    Track monthly revenue, percentage changes, and
+                    your store's overall revenue growth.
+                </p>
+            </div>
+
+            <div class="growth-header-icon">📈</div>
+        </header>
+
+        <!-- Summary Cards -->
+        <div class="growth-summary">
+
+            <div class="growth-summary-card">
+                <span class="summary-icon">💰</span>
+                <p>Total Revenue</p>
+                <h2>
+                    {% if rows %}
+                        {{ rows[-1].running_paise|money }}
+                    {% else %}
+                        ₹0.00
+                    {% endif %}
+                </h2>
+                <span class="summary-note">Overall running revenue</span>
+            </div>
+
+            <div class="growth-summary-card">
+                <span class="summary-icon">📅</span>
+                <p>Months Recorded</p>
+                <h2>{{ rows|length }}</h2>
+                <span class="summary-note">Available monthly records</span>
+            </div>
+
+            <div class="growth-summary-card">
+                <span class="summary-icon">📊</span>
+                <p>Latest Monthly Revenue</p>
+                <h2>
+                    {% if rows %}
+                        {{ rows[-1].revenue_paise|money }}
+                    {% else %}
+                        ₹0.00
+                    {% endif %}
+                </h2>
+                <span class="summary-note">Most recent recorded month</span>
+            </div>
+
+        </div>
+
+        <!-- Monthly Growth Table -->
+        <div class="growth-table-card">
+
+            <div class="growth-table-heading">
+                <div>
+                    <span class="growth-section-label">REVENUE OVERVIEW</span>
+                    <h2>Monthly Performance</h2>
+                    <p>Revenue and growth details month by month.</p>
+                </div>
+
+                <span class="growth-table-icon">📚</span>
+            </div>
+
+            <div class="growth-table-wrapper">
+
+                <table class="growth-table">
+                    <thead>
+                        <tr>
+                            <th>Month</th>
+                            <th>Revenue</th>
+                            <th>Change</th>
+                            <th>Running Total</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for r in rows %}
+                        <tr>
+                            <td>
+                                <span class="month-name">{{ r.month }}</span>
+                            </td>
+
+                            <td class="revenue-value">
+                                {{ r.revenue_paise|money }}
+                            </td>
+
+                            <td>
+                                {% if r.change_percent is none %}
+                                    <span class="growth-neutral">—</span>
+                                {% elif r.change_percent > 0 %}
+                                    <span class="growth-positive">
+                                        ↑ {{ r.change_percent|string }}%
+                                    </span>
+                                {% elif r.change_percent < 0 %}
+                                    <span class="growth-negative">
+                                        ↓ {{ r.change_percent|string }}%
+                                    </span>
+                                {% else %}
+                                    <span class="growth-neutral">0%</span>
+                                {% endif %}
+                            </td>
+
+                            <td class="running-value">
+                                {{ r.running_paise|money }}
+                            </td>
+                        </tr>
+
+                        {% else %}
+                        <tr>
+                            <td colspan="4" class="growth-empty">
+                                <span>📊</span>
+                                <h3>No growth records available</h3>
+                                <p>Monthly revenue details will appear here when available.</p>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+
+            </div>
+        </div>
+
+        <p class="growth-footer">
+            PageTurner Books · Monthly Business Performance
+        </p>
+
+    </div>
+</section>
+
+{% endblock %}

@@ -1,0 +1,128 @@
+
+{% extends "base.html" %}
+
+{% block title %}Subscribe | PageTurner Books{% endblock %}
+
+{% block content %}
+
+<section class="subscription-wrapper">
+
+    <div class="subscription-hero">
+
+        <div class="subscription-badge">
+            ✦ PAGE TURNER MEMBERSHIP
+        </div>
+
+        <h1>
+            A World of Books,<br>
+            <span>Delivered to Your Interests.</span>
+        </h1>
+
+        <p class="subscription-intro">
+            Choose your favourite book category and stay connected
+            with the stories you love. Your next reading adventure
+            starts here.
+        </p>
+
+        <div class="subscription-benefits">
+
+            <div class="benefit-item">
+                <span class="benefit-icon">📚</span>
+                <div>
+                    <strong>Your Favourite Categories</strong>
+                    <small>Choose the genres you enjoy.</small>
+                </div>
+            </div>
+
+            <div class="benefit-item">
+                <span class="benefit-icon">🔔</span>
+                <div>
+                    <strong>Stay Updated</strong>
+                    <small>Keep track of your subscription.</small>
+                </div>
+            </div>
+
+            <div class="benefit-item">
+                <span class="benefit-icon">🌿</span>
+                <div>
+                    <strong>Manage Anytime</strong>
+                    <small>View or cancel your subscription.</small>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <div class="subscription-form-card">
+
+        <div class="form-card-heading">
+            <span class="form-icon">✧</span>
+            <p>YOUR READING JOURNEY</p>
+            <h2>Choose Your Category</h2>
+            <span class="form-subtitle">
+                Select the category you would love to follow.
+            </span>
+        </div>
+
+        <form method="POST"
+              action="{{ url_for('advanced.subscribe') }}"
+              class="subscription-form">
+
+            <input type="hidden"
+                   name="csrf_token"
+                   value="{{ csrf_token() }}">
+
+            <label for="category_id">
+                Select Book Category
+            </label>
+
+            <div class="select-wrapper">
+
+                <span class="select-icon">📖</span>
+
+                <select name="category_id"
+                        id="category_id"
+                        required>
+
+                    <option value="" disabled selected>
+                        Choose your favourite category
+                    </option>
+
+                    {% for category in categories %}
+                        <option value="{{ category.id }}">
+                            {{ category.name }}
+                        </option>
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+            <div class="subscription-note">
+                <span>ⓘ</span>
+                <p>
+                    Your subscription will be registered for the
+                    selected category. You can manage it from
+                    My Subscriptions.
+                </p>
+            </div>
+
+            <button type="submit" class="subscription-submit">
+                <span>Subscribe Now</span>
+                <span class="button-arrow">→</span>
+            </button>
+
+            <a href="{{ url_for('advanced.my_subscriptions') }}"
+               class="my-subscriptions-link">
+                View My Subscriptions →
+            </a>
+
+        </form>
+
+    </div>
+
+</section>
+
+{% endblock %}

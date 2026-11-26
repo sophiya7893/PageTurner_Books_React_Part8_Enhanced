@@ -1,0 +1,293 @@
+{% extends "base.html" %}
+
+{% block title %}Notification Outbox - PageTurner Books{% endblock %}
+
+{% block content %}
+
+<div class="page-container">
+
+    <!-- =====================================================
+         PAGE HEADER
+    ====================================================== -->
+    <div class="card">
+
+        <h1>📤 Notification Outbox</h1>
+
+        <p>
+            Monitor queued store notifications, delivery attempts,
+            completed events and failed messages.
+        </p>
+
+    </div>
+
+
+    <!-- =====================================================
+         OUTBOX CONTROL
+    ====================================================== -->
+    <div class="form-card">
+
+        <h2>Send Pending Notifications</h2>
+
+        <p>
+            Process notifications that are currently waiting in the
+            PageTurner Books outbox.
+        </p>
+
+        <form
+            method="POST"
+            action="{{ url_for('advanced.outbox_send') }}"
+        >
+
+            <input
+                type="hidden"
+                name="csrf_token"
+                value="{{ csrf_token() }}"
+            >
+
+            <div class="page-actions">
+
+                <button type="submit">
+                    📤 Send Pending
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+
+    <!-- =====================================================
+         OUTBOX TABLE
+    ====================================================== -->
+    <div class="card">
+
+        <h2>Outbox Events</h2>
+
+        <p>
+            Review notification events and their current delivery status.
+        </p>
+
+
+        {% if rows %}
+
+        <div class="data-table-wrapper">
+
+            <table class="data-table">
+
+                <thead>
+
+                    <tr>
+                        <th>ID</th>
+                        <th>Event</th>
+                        <th>Status</th>
+                        <th>Attempts</th>
+                        <th>Last Error</th>
+                    </tr>
+
+                </thead>
+
+
+                <tbody>
+
+                    {% for r in rows %}
+
+                    <tr>
+
+                        <!-- ID -->
+                        <td>
+                            <strong>
+                                #{{ r.id }}
+                            </strong>
+                        </td>
+
+
+                        <!-- EVENT -->
+                        <td>
+
+                            <strong>
+                                {{ r.event_type }}
+                            </strong>
+
+                        </td>
+
+
+                        <!-- STATUS -->
+                        <td>
+
+                            {% if r.status == "sent" %}
+
+                                <span class="status-badge success">
+                                    ✓ Sent
+                                </span>
+
+                            {% elif r.status == "pending" %}
+
+                                <span class="status-badge warning">
+                                    ⏳ Pending
+                                </span>
+
+                            {% elif r.status == "failed" %}
+
+                                <span class="status-badge danger">
+                                    ✕ Failed
+                                </span>
+
+                            {% else %}
+
+                                <span class="status-badge info">
+                                    {{ r.status }}
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+
+                        <!-- ATTEMPTS -->
+                        <td>
+
+                            {% if r.attempts == 0 %}
+
+                                <span class="outbox-pending">
+                                    Not attempted
+                                </span>
+
+                            {% else %}
+
+                                <strong>
+                                    {{ r.attempts }}
+                                </strong>
+
+                            {% endif %}
+
+                        </td>
+
+
+                        <!-- ERROR -->
+                        <td>
+
+                            {% if r.last_error %}
+
+                                <div class="outbox-error-message">
+                                    {{ r.last_error }}
+                                </div>
+
+                            {% else %}
+
+                                <span class="outbox-no-error">
+                                    —
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+
+        {% else %}
+
+        <!-- =================================================
+             EMPTY OUTBOX
+        ================================================== -->
+        <div class="empty-state">
+
+            <span>📭</span>
+
+            <strong>Outbox is Empty</strong>
+
+            <p>
+                There are currently no notification events
+                waiting in the outbox.
+            </p>
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+
+    <!-- =====================================================
+         OUTBOX INFORMATION
+    ====================================================== -->
+    <div class="card">
+
+        <h2>💡 About the Outbox</h2>
+
+        <p>
+            The notification outbox keeps track of store events that
+            need to be processed.
+        </p>
+
+        <div class="outbox-status-guide">
+
+            <div class="outbox-guide-item">
+
+                <span class="status-badge warning">
+                    ⏳ Pending
+                </span>
+
+                <p>
+                    Waiting to be processed.
+                </p>
+
+            </div>
+
+
+            <div class="outbox-guide-item">
+
+                <span class="status-badge success">
+                    ✓ Sent
+                </span>
+
+                <p>
+                    Successfully processed.
+                </p>
+
+            </div>
+
+
+            <div class="outbox-guide-item">
+
+                <span class="status-badge danger">
+                    ✕ Failed
+                </span>
+
+                <p>
+                    Processing failed. Check the error message.
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         BACK
+    ====================================================== -->
+    <div class="page-actions no-print">
+
+        <a
+            href="{{ url_for('admin.admin_dashboard') }}"
+            class="button"
+        >
+            ← Back to Admin Dashboard
+        </a>
+
+    </div>
+
+</div>
+
+{% endblock %}

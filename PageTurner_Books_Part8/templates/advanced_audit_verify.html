@@ -1,0 +1,6 @@
+{% extends 'base.html' %}{% block title %}Verify Audit Log{% endblock %}{% block content %}<section class="page-shell"><h1>Verify audit log</h1> <a href="{{ url_for('admin.admin_dashboard') }}"
+           class="back-dashboard-btn">
+            <span>←</span>
+            Back to Dashboard
+        </a>
+{% if ok %}<p>Hash chain verified: no broken row was found.</p>{% else %}<p class="flash danger">Tampering detected at admin_log row #{{ broken }}.</p>{% endif %}</section>{% endblock %}

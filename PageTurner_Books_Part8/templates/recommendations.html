@@ -1,0 +1,227 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Recommended Books - PageTurner Books</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+<div class="top-navigation">
+    <a href="{{ url_for('shop.home') }}" class="home-button">
+        <span>⌂</span> Back to Home
+    </a>
+</div>
+    <header class="page-header">
+        <h1>📚 Recommended Books</h1>
+        <p class="subtitle">
+            Books selected based on your reading preferences
+        </p>
+    </header>
+
+    <main>
+        <div class="books" id="bookList">
+            <p class="loading">Loading recommendations...</p>
+        </div>
+    </main>
+
+    <script>
+
+        // Convert database image paths into valid browser URLs
+        function getImageUrl(imagePath) {
+
+            if (!imagePath) {
+                return null;
+            }
+
+            imagePath = String(imagePath).trim().replace(/\\/g, "/");
+
+            // External image URL
+            if (imagePath.startsWith("http://") ||
+                imagePath.startsWith("https://")) {
+                return imagePath;
+            }
+
+            // Remove leading slashes
+            imagePath = imagePath.replace(/^\/+/, "");
+
+            // Already contains static/
+            if (imagePath.startsWith("static/")) {
+                return "/" + imagePath;
+            }
+
+            // Path starts with images/
+            if (imagePath.startsWith("images/")) {
+                return "/static/" + imagePath;
+            }
+
+            // Only filename provided
+            return "/static/images/" + imagePath;
+        }
+
+
+        // Create image placeholder when cover is unavailable
+        function showPlaceholder(img) {
+
+            const placeholder = document.createElement("div");
+
+            placeholder.className = "book-placeholder";
+            placeholder.textContent = "📖";
+
+            img.replaceWith(placeholder);
+        }
+
+
+        // LOAD RECOMMENDATIONS FROM FLASK API
+        async function loadRecommendations() {
+
+            const bookList = document.getElementById("bookList");
+
+            try {
+
+                const response = await fetch(
+                    "{{ url_for('advanced.get_recommendations') }}"
+                );
+
+                if (!response.ok) {
+                    throw new Error("API Error: " + response.status);
+                }
+
+                const data = await response.json();
+
+                bookList.innerHTML = "";
+
+                // CHECK EMPTY RECOMMENDATIONS
+                if (!data.recommendations ||
+                    data.recommendations.length === 0) {
+
+                    bookList.innerHTML = `
+                        <div class="empty-state">
+                            <span>📚</span>
+                            <h2>No Recommendations Yet</h2>
+                            <p>
+                                Explore our collection and discover
+                                wonderful books.
+                            </p>
+                        </div>
+                    `;
+
+                    return;
+                }
+
+
+                // DISPLAY EACH RECOMMENDED BOOK
+                data.recommendations.forEach(book => {
+
+                    const card = document.createElement("article");
+                    card.className = "book";
+
+
+                    // BOOK COVER CONTAINER
+                    const cover = document.createElement("div");
+                    cover.className = "book-cover";
+
+
+                    // RECOMMENDATION BADGE
+                    const badge = document.createElement("span");
+                    badge.className = "recommendation-label";
+                    badge.textContent = "Recommended";
+
+
+                    // BOOK IMAGE
+                    const imagePath = book.recommendation_image;
+                    const imageUrl = getImageUrl(imagePath);
+
+                    if (imageUrl) {
+
+                        const img = document.createElement("img");
+
+                        img.src = imageUrl;
+                        img.alt = book.title || "Book cover";
+                        img.loading = "lazy";
+
+                        img.onerror = function () {
+                            showPlaceholder(this);
+                        };
+
+                        cover.appendChild(img);
+
+                    } else {
+
+                        const placeholder = document.createElement("div");
+
+                        placeholder.className = "book-placeholder";
+                        placeholder.textContent = "📖";
+
+                        cover.appendChild(placeholder);
+                    }
+
+                    cover.appendChild(badge);
+
+
+                    // BOOK TITLE
+                    const title = document.createElement("h3");
+
+                    title.textContent = book.title || "Untitled Book";
+
+
+                    // BOOK AUTHOR
+                    const author = document.createElement("p");
+
+                    author.className = "author";
+
+                    author.textContent =
+                        "By " + (book.author || "Unknown Author");
+
+
+                    // RECOMMENDATION SCORE
+                    const score = document.createElement("p");
+
+                    score.className = "score";
+
+                    score.textContent =
+                        "Recommendation Score: " + (book.score ?? 0);
+
+
+                    // ADD ELEMENTS TO CARD
+                    card.append(
+                        cover,
+                        title,
+                        author,
+                        score
+                    );
+
+
+                    // ADD CARD TO BOOK GRID
+                    bookList.appendChild(card);
+
+                });
+
+            }
+
+            catch (error) {
+
+                console.error("Recommendation Error:", error);
+
+                bookList.innerHTML = `
+                    <p class="message">
+                        Unable to load recommendations.
+                        Please try again.
+                    </p>
+                `;
+            }
+        }
+
+
+        // RUN FUNCTION WHEN PAGE LOADS
+        loadRecommendations();
+
+    </script>
+
+</body>
+</html>

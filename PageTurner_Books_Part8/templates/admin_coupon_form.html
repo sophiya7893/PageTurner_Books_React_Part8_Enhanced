@@ -1,0 +1,346 @@
+
+{% extends "base.html" %}
+
+{% block title %}Coupon Management | PageTurner Books{% endblock %}
+
+{% block content %}
+
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/admin_coupons.css') }}">
+
+<section class="coupon-admin">
+
+    <!-- PAGE HEADER -->
+    <header class="coupon-hero">
+        <div>
+            <span class="coupon-eyebrow">PAGETURNER BOOKS / ADMIN</span>
+            <h1>Coupon Management</h1>
+            <p>Create promotional offers and manage your store discounts.</p>
+        </div>
+
+        <div class="coupon-hero-icon">%</div>
+    </header>
+
+    <!-- SUMMARY -->
+    <div class="coupon-stats">
+        <div class="coupon-stat-card">
+            <span class="stat-icon">🎟️</span>
+            <div>
+                <strong>{{ coupons|length }}</strong>
+                <span>Total Coupons</span>
+            </div>
+        </div>
+
+        <div class="coupon-stat-card">
+            <span class="stat-icon">✓</span>
+            <div>
+                <strong>
+                    {{ coupons|selectattr('active')|list|length }}
+                </strong>
+                <span>Active Coupons</span>
+            </div>
+        </div>
+
+        <div class="coupon-stat-card">
+            <span class="stat-icon">⏸</span>
+            <div>
+                <strong>
+                    {{ coupons|rejectattr('active')|list|length }}
+                </strong>
+                <span>Inactive Coupons</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- CREATE COUPON -->
+    <div class="coupon-section-heading">
+        <div>
+            <span class="coupon-eyebrow">PROMOTIONS</span>
+            <h2>Create New Coupon</h2>
+            <p>Set up a discount offer for your customers.</p>
+        </div>
+    </div>
+
+    <div class="coupon-create-card">
+
+        <form method="POST"
+              action="{{ url_for('shop.admin_coupons') }}"
+              class="coupon-form">
+
+            <input type="hidden"
+                   name="csrf_token"
+                   value="{{ csrf_token() }}">
+
+            <div class="coupon-form-grid">
+
+                <div class="coupon-field">
+                    <label for="code">Coupon Code *</label>
+                    <input id="code"
+                           name="code"
+                           type="text"
+                           maxlength="40"
+                           placeholder="Example: WELCOME10"
+                           required>
+                    <small>Use a memorable promotional code.</small>
+                </div>
+
+                <div class="coupon-field">
+                    <label for="discount_type">Discount Type *</label>
+                    <select id="discount_type"
+                            name="discount_type"
+                            required>
+                        <option value="percentage">Percentage (%)</option>
+                        <option value="fixed">Fixed Amount (Paise)</option>
+                    </select>
+                </div>
+
+                <div class="coupon-field">
+                    <label for="discount_value">Discount Value *</label>
+                    <input id="discount_value"
+                           name="discount_value"
+                           type="number"
+                           min="1"
+                           placeholder="Enter discount value"
+                           required>
+                </div>
+
+                <div class="coupon-field">
+                    <label for="expires_at">Expiry Date</label>
+                    <input id="expires_at"
+                           name="expires_at"
+                           type="datetime-local">
+                </div>
+
+                <div class="coupon-field">
+                    <label for="usage_limit">Usage Limit</label>
+                    <input id="usage_limit"
+                           name="usage_limit"
+                           type="number"
+                           min="1"
+                           placeholder="Unlimited if empty">
+                </div>
+
+                <div class="coupon-field">
+                    <label for="min_order_paise">Minimum Order (Paise)</label>
+                    <input id="min_order_paise"
+                           name="min_order_paise"
+                           type="number"
+                           min="0"
+                           value="0">
+                </div>
+
+                <div class="coupon-field">
+                    <label for="max_discount_paise">Maximum Discount (Paise)</label>
+                    <input id="max_discount_paise"
+                           name="max_discount_paise"
+                           type="number"
+                           min="1"
+                           placeholder="Optional">
+                </div>
+
+                <div class="coupon-field">
+                    <label for="category_id">Applicable Category</label>
+                    <select id="category_id" name="category_id">
+                        <option value="">All Categories</option>
+                        {% for category in categories %}
+                        <option value="{{ category['id'] }}">
+                            {{ category['name'] }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+            </div>
+
+            <label class="coupon-checkbox">
+                <input type="checkbox"
+                       name="one_use_per_customer"
+                       value="1">
+                <span>
+                    <strong>One use per customer</strong>
+                    <small>Limit each customer to one use of this coupon.</small>
+                </span>
+            </label>
+
+            <div class="coupon-form-footer">
+                <p>Fields marked * are required.</p>
+                <button type="submit" class="coupon-primary-btn">
+                    <span>＋</span> Create Coupon
+                </button>
+            </div>
+
+        </form>
+    </div>
+
+    <!-- EXISTING COUPONS -->
+    <div class="coupon-section-heading coupon-list-heading">
+        <div>
+            <span class="coupon-eyebrow">DISCOUNT CODES</span>
+            <h2>Existing Coupons</h2>
+            <p>Review and control your current promotional offers.</p>
+        </div>
+
+        <span class="coupon-count">
+            {{ coupons|length }} Coupons
+        </span>
+    </div>
+
+    <div class="coupon-table-card">
+        <div class="coupon-table-scroll">
+            <table class="coupon-table">
+
+                <thead>
+                    <tr>
+                        <th>Coupon Details</th>
+                        <th>Discount</th>
+                        <th>Expiry</th>
+                        <th>Usage Limit</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for c in coupons %}
+                    <tr>
+
+                        <td>
+                            <div class="coupon-code-cell">
+                                <span class="coupon-ticket-icon">%</span>
+                                <div>
+                                    <strong>{{ c['code'] }}</strong>
+                                    <small>
+                                        {{ c['discount_type']|title }} Coupon
+                                    </small>
+                                </div>
+                            </div>
+                        </td>
+
+                        <td>
+                            <strong class="coupon-discount">
+                                {% if c['discount_type'] == 'percentage' %}
+                                    {{ c['discount_value'] }}%
+                                {% else %}
+                                    {{ c['discount_value']|money }}
+                                {% endif %}
+                            </strong>
+                        </td>
+
+                        <td>
+                            <span class="coupon-date">
+                                {{ c['end_date'] or c['expires_at'] or c['expiry_date'] or 'No expiry' }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <span class="coupon-usage">
+                                {{ c['used_count']|default(0) }}
+                                /
+                                {{ c['usage_limit'] or '∞' }}
+                            </span>
+                        </td>
+
+                        <td>
+                            {% if c['active'] %}
+                                <span class="coupon-status active">
+                                    <i></i> Active
+                                </span>
+                            {% else %}
+                                <span class="coupon-status inactive">
+                                    <i></i> Inactive
+                                </span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            <div class="coupon-actions">
+
+                                <form method="POST"
+                                      action="{{ url_for('shop.admin_coupons') }}"
+                                      onsubmit="return confirm('Delete this coupon permanently?');">
+
+                                    <input type="hidden"
+                                           name="csrf_token"
+                                           value="{{ csrf_token() }}">
+
+                                    <input type="hidden"
+                                           name="action"
+                                           value="delete">
+
+                                    <input type="hidden"
+                                           name="coupon_id"
+                                           value="{{ c['id'] }}">
+
+                                    <button type="submit"
+                                            class="coupon-action-btn delete-btn">
+                                        Delete
+                                    </button>
+                                </form>
+
+                                {% if c['active'] %}
+                                <form method="POST"
+                                      action="{{ url_for('shop.admin_coupons') }}">
+
+                                    <input type="hidden"
+                                           name="csrf_token"
+                                           value="{{ csrf_token() }}">
+
+                                    <input type="hidden"
+                                           name="action"
+                                           value="deactivate">
+
+                                    <input type="hidden"
+                                           name="coupon_id"
+                                           value="{{ c['id'] }}">
+
+                                    <button type="submit"
+                                            class="coupon-action-btn deactivate-btn">
+                                        Deactivate
+                                    </button>
+                                </form>
+
+                                {% else %}
+                                <form method="POST"
+                                      action="{{ url_for('shop.admin_coupons') }}">
+
+                                    <input type="hidden"
+                                           name="csrf_token"
+                                           value="{{ csrf_token() }}">
+
+                                    <input type="hidden"
+                                           name="action"
+                                           value="activate">
+
+                                    <input type="hidden"
+                                           name="coupon_id"
+                                           value="{{ c['id'] }}">
+
+                                    <button type="submit"
+                                            class="coupon-action-btn activate-btn">
+                                        Activate
+                                    </button>
+                                </form>
+                                {% endif %}
+
+                            </div>
+                        </td>
+                    </tr>
+
+                    {% else %}
+                    <tr>
+                        <td colspan="6" class="coupon-empty">
+                            <span>🎟️</span>
+                            <strong>No coupons available</strong>
+                            <p>Create your first coupon using the form above.</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+
+            </table>
+        </div>
+    </div>
+
+</section>
+
+{% endblock %}

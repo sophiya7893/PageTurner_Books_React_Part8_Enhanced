@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block title %}Notifications{% endblock %}{% block content %}<section class="page-container"><h1>Notifications</h1>{% for n in notifications %}<article class="card notification-row {% if not n.is_read %}unread{% endif %}"><a href="{{ url_for('extras.open_notification',notification_id=n.id) }}">{{ n.text }}</a><small>{{ n.created_at }}</small></article>{% else %}<p>You have no notifications.</p>{% endfor %}</section><a href="{{ url_for('shop.home') }}"
+           class="back-home-btn">
+            <span>←</span>
+            Back to Home
+        </a>{% endblock %}

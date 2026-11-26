@@ -1,0 +1,19 @@
+PART 7 CHANGELOG
+
+Added:
+- React + Vite application source in react_store/.
+- New React page at /react-store.
+- Expanded GET /api/books JSON with description and average rating.
+- CSRF token, cart summary, cart quantity/remove and book review JSON endpoints.
+- Modern responsive React bookstore UI and all listed optional React enhancements.
+- pageturner_before_part7.db created before Part 7 changes.
+- README_PART7_REACT.md with setup, run, and demo explanation.
+
+Preserved:
+- Existing Flask bookstore pages and templates.
+- Existing database schema; no migration performed.
+- Existing authentication, login, security, Email OTP 2FA implementation and templates.
+
+Security:
+- The original .env is not included in this delivery ZIP because it can contain live credentials.
+- Copy your existing .env from your current project folder into the extracted project root to retain Gmail OTP email delivery and your existing SECRET_KEY.

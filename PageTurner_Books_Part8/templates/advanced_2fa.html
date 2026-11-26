@@ -1,0 +1,161 @@
+
+{% extends "base.html" %}
+
+{% block title %}Two-Factor Authentication | PageTurner Books{% endblock %}
+
+{% block content %}
+
+<link rel="stylesheet" href="{{ url_for('static', filename='css/two_factor.css') }}">
+
+<div class="twofa-page">
+
+    <div class="twofa-header">
+        <div>
+            <span class="eyebrow">ACCOUNT SECURITY</span>
+            <h1>Two-Factor Authentication</h1>
+            <p>Protect your account with an additional layer of security.</p>
+        </div>
+
+        <a href="{{ url_for('admin.admin_dashboard') if session.get('user_role') == 'admin' else url_for('shop.home') }}"
+           class="back-dashboard">
+            ← Back to Dashboard
+        </a>
+    </div>
+
+    <div class="twofa-card">
+
+        <div class="security-icon">🔐</div>
+
+        {% if enabled %}
+
+            <span class="status-pill enabled">● Protection Active</span>
+
+            <h2>Your account is protected</h2>
+
+            <p class="description">
+                Email verification is enabled. A security code will be sent
+                whenever additional authentication is required.
+            </p>
+
+            <div class="email-display">
+                <span>Registered Email</span>
+                <strong>{{ email }}</strong>
+            </div>
+
+            <form method="POST"
+                  action="{{ url_for('advanced.two_factor_setup') }}"
+                  onsubmit="return confirm('Are you sure you want to disable 2FA?');">
+
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="action" value="disable">
+
+                <button type="submit" class="twofa-button danger">
+                    Disable Two-Factor Authentication
+                </button>
+
+            </form>
+
+        {% else %}
+
+            {% if otp_pending %}
+
+                <span class="status-pill pending">● Verification Pending</span>
+
+                <h2>Verify your email</h2>
+
+                <p class="description">
+                    Enter the 6-digit verification code sent to your registered email.
+                </p>
+
+                <div class="email-display">
+                    <span>Verification Email</span>
+                    <strong>{{ email }}</strong>
+                </div>
+
+                <form method="POST"
+                      action="{{ url_for('advanced.two_factor_setup') }}">
+
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="action" value="verify_code">
+
+                    <div class="otp-group">
+                        <label for="code">6-Digit Verification Code</label>
+
+                        <input
+                            id="code"
+                            name="code"
+                            type="text"
+                            inputmode="numeric"
+                            autocomplete="one-time-code"
+                            minlength="6"
+                            maxlength="6"
+                            pattern="[0-9]{6}"
+                            placeholder="000000"
+                            required
+                        >
+                    </div>
+
+                    <button type="submit" class="twofa-button primary">
+                        Verify & Enable 2FA
+                    </button>
+
+                </form>
+
+                <form method="POST"
+                      action="{{ url_for('advanced.two_factor_setup') }}">
+
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="action" value="send_code">
+
+                    <button type="submit" class="resend-button">
+                        Resend Verification Code
+                    </button>
+
+                </form>
+
+            {% else %}
+
+                <span class="status-pill disabled">● Not Enabled</span>
+
+                <h2>Secure your account</h2>
+
+                <p class="description">
+                    Enable email-based two-factor authentication to add
+                    an extra layer of protection to your account.
+                </p>
+
+                <div class="email-display">
+                    <span>Verification Email</span>
+                    <strong>{{ email }}</strong>
+                </div>
+
+                <form method="POST"
+                      action="{{ url_for('advanced.two_factor_setup') }}">
+
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="action" value="send_code">
+
+                    <button type="submit" class="twofa-button primary">
+                        Send Verification Code
+                    </button>
+
+                </form>
+
+            {% endif %}
+
+        {% endif %}
+
+        <div class="security-note">
+            <span>🛡️</span>
+            <p>Your account security is important. Never share your verification code with anyone.</p>
+        </div>
+
+    </div>
+
+    <footer class="twofa-footer">
+        PageTurner Books · Account Security
+    </footer>
+
+</div>
+
+{% endblock %}

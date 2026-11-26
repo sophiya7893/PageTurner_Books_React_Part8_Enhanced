@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block title %}Book Requests | PageTurner Books{% endblock %}{% block content %}<section class="feature-page"><h1>{% if requests is none %}Request a Book{% else %}Customer Book Requests{% endif %}</h1>{% if requests is none %}<form method="post" class="feature-form"><input type="hidden" name="_csrf_token" value="{{ csrf_token() }}"><label>Book title <input name="title" maxlength="160" required></label><label>Author (optional) <input name="author" maxlength="160"></label><button class="shop-btn shop-btn-primary">Submit request</button></form>{% else %}<table class="feature-table"><thead><tr><th>Title</th><th>Author</th><th>Requests</th><th>Status</th><th>Created</th></tr></thead><tbody>{% for row in requests %}<tr><td>{{ row.title }}</td><td>{{ row.author }}</td><td>{{ row.request_count }}</td><td>{{ row.status }}</td><td>{{ row.created_at }}</td></tr>{% else %}<tr><td colspan="5">No requests yet.</td></tr>{% endfor %}</tbody></table>{% endif %}</section><a href="{{ url_for('shop.home') }}"
+           class="back-home-btn">
+            <span>←</span>
+            Back to Home
+        </a>{% endblock %}

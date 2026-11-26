@@ -1,0 +1,604 @@
+
+{% extends "base.html" %}
+{% from "macros.html" import checkout_progress %}
+
+{% block title %}Secure Checkout | PageTurner Books{% endblock %}
+
+{% block content %}
+
+<link rel="stylesheet" href="{{ url_for('static', filename='checkout.css') }}">
+
+<section class="pt-checkout">
+    <div class="pt-checkout-container">
+
+       
+<!-- FOUR STEP CHECKOUT PROGRESS -->
+<div class="pt-checkout-progress">
+
+    <div class="pt-progress-item completed">
+        <span class="pt-progress-circle">✓</span>
+        <span class="pt-progress-label">01. Address</span>
+    </div>
+
+    <span class="pt-progress-connector active"></span>
+
+    <div class="pt-progress-item active">
+        <span class="pt-progress-circle">02</span>
+        <span class="pt-progress-label">02. Payment</span>
+    </div>
+
+    <span class="pt-progress-connector"></span>
+
+    <div class="pt-progress-item">
+        <span class="pt-progress-circle">03</span>
+        <span class="pt-progress-label">03. Gift Card</span>
+    </div>
+
+    <span class="pt-progress-connector"></span>
+
+    <div class="pt-progress-item">
+        <span class="pt-progress-circle">04</span>
+        <span class="pt-progress-label">04. Gift Options</span>
+    </div>
+
+</div>
+
+
+        <!-- HEADER -->
+        <header class="pt-checkout-header">
+            <div>
+                <span class="pt-checkout-eyebrow">PAGETURNER BOOKS / CHECKOUT</span>
+                <h1>Complete Your <span>Order.</span></h1>
+                <p>Your next great read is just one step away. Review your details below.</p>
+            </div>
+
+            <a href="{{ url_for('shop.home') }}" class="pt-continue-link">
+                <span>←</span> Continue Shopping
+            </a>
+        </header>
+
+        <div class="pt-checkout-grid">
+
+            <!-- LEFT COLUMN -->
+            <main class="pt-checkout-main">
+
+                <div class="pt-reservation-banner">
+                    <span class="pt-reservation-icon">◷</span>
+                    <div>
+                        <strong>Your books are reserved!</strong>
+                        <p>Complete checkout before {{ reservation_expires_at }} UTC.</p>
+                    </div>
+                    <span class="pt-reservation-check">✓</span>
+                </div>
+
+                {% if addresses %}
+
+                <form id="checkout-main-form"
+                      method="POST"
+                      action="{{ url_for('shop.place_order') }}"
+                      class="pt-checkout-form">
+
+                    <input type="hidden" name="_csrf_token"
+                           value="{{ csrf_token() }}">
+
+                    <input type="hidden" name="checkout_token"
+                           value="{{ checkout_token }}">
+
+                    <!-- 01 DELIVERY ADDRESS -->
+                    <section class="pt-checkout-card">
+
+                        <div class="pt-section-heading">
+                            <span class="pt-step-number">01</span>
+                            <div>
+                                <h2>Delivery Address</h2>
+                                <p>Choose where your books should be delivered.</p>
+                            </div>
+                        </div>
+
+                        <div class="pt-address-grid">
+
+                            {% for address in addresses %}
+
+                            <label class="pt-address-option">
+                                <input type="radio"
+                                       name="address_id"
+                                       value="{{ address['id'] }}"
+                                       {% if address["is_default"] %}checked{% endif %}
+                                       required>
+
+                                <div class="pt-address-content">
+
+                                    <div class="pt-address-top">
+                                        <strong>{{ address["label"] }}</strong>
+
+                                        {% if address["is_default"] %}
+                                            <span class="pt-default-badge">DEFAULT</span>
+                                        {% endif %}
+                                    </div>
+
+                                    <p>{{ address["line1"] }}</p>
+
+                                    <p>
+                                        {{ address["city"] }} -
+                                        {{ address["pincode"] }}
+                                    </p>
+
+                                    {% if address["phone"] %}
+                                        <p class="pt-address-phone">
+                                            ☎ {{ address["phone"] }}
+                                        </p>
+                                    {% else %}
+                                        <p class="pt-address-warning">
+                                            ⚠ Phone number not added
+                                        </p>
+                                    {% endif %}
+
+                                    <span class="pt-address-selected">
+                                        ✓ Selected delivery address
+                                    </span>
+
+                                </div>
+                            </label>
+
+                            {% endfor %}
+
+                        </div>
+
+                        <a href="{{ url_for('shop.addresses') }}"
+                           class="pt-manage-address">
+                            + Manage Delivery Addresses →
+                        </a>
+
+                    </section>
+
+                    <!-- 02 PAYMENT METHOD -->
+                    <section class="pt-checkout-card pt-payment-card">
+
+                        <div class="pt-section-heading">
+                            <span class="pt-step-number">02</span>
+                            <div>
+                                <h2>Choose Payment Method</h2>
+                                <p>Select your preferred way to pay.</p>
+                            </div>
+                        </div>
+
+                        <div class="pt-payment-options">
+
+                            <label class="pt-payment-option">
+                                <input type="radio"
+                                       name="payment_method"
+                                       value="cod"
+                                       required>
+
+                                <span class="pt-payment-content">
+                                    <span class="pt-payment-icon">💵</span>
+                                    <span class="pt-payment-details">
+                                        <strong>Cash on Delivery</strong>
+                                        <small>Pay when your books arrive.</small>
+                                    </span>
+                                    <span class="pt-payment-check">✓</span>
+                                </span>
+                            </label>
+
+                            <label class="pt-payment-option">
+                                <input type="radio"
+                                       name="payment_method"
+                                       value="upi">
+
+                                <span class="pt-payment-content">
+                                    <span class="pt-payment-icon">📱</span>
+                                    <span class="pt-payment-details">
+                                        <strong>UPI Payment</strong>
+                                        <small>Google Pay, PhonePe, Paytm and more.</small>
+                                    </span>
+                                    <span class="pt-payment-check">✓</span>
+                                </span>
+                            </label>
+
+                            <label class="pt-payment-option">
+                                <input type="radio"
+                                       name="payment_method"
+                                       value="card">
+
+                                <span class="pt-payment-content">
+                                    <span class="pt-payment-icon">💳</span>
+                                    <span class="pt-payment-details">
+                                        <strong>Debit / Credit Card</strong>
+                                        <small>Visa, Mastercard and supported cards.</small>
+                                    </span>
+                                    <span class="pt-payment-check">✓</span>
+                                </span>
+                            </label>
+
+                            <label class="pt-payment-option">
+                                <input type="radio"
+                                       name="payment_method"
+                                       value="netbanking">
+
+                                <span class="pt-payment-content">
+                                    <span class="pt-payment-icon">🏦</span>
+                                    <span class="pt-payment-details">
+                                        <strong>Net Banking</strong>
+                                        <small>Pay securely through your bank.</small>
+                                    </span>
+                                    <span class="pt-payment-check">✓</span>
+                                </span>
+                            </label>
+
+                        </div>
+
+                        <div class="pt-payment-security">
+                            <span>🔒</span>
+                            <p>
+                                Your payment information should be processed
+                                through a secure payment gateway. Never enter
+                                card details directly into this checkout form.
+                            </p>
+                        </div>
+
+                    </section>
+
+                    <!-- 03 GIFT CARD -->
+                    <section class="pt-checkout-card">
+
+                        <div class="pt-section-heading">
+                            <span class="pt-step-number">03</span>
+                            <div>
+                                <h2>Gift Card</h2>
+                                <p>Have a gift card? Apply it to your purchase.</p>
+                            </div>
+                        </div>
+
+                        <div class="pt-gift-code-box">
+                            <span class="pt-gift-code-icon">◇</span>
+
+                            <input type="text"
+                                   name="gift_card_code"
+                                   autocomplete="off"
+                                   placeholder="Enter your gift card code">
+                        </div>
+
+                        <small class="pt-field-hint">
+                            Leave this field blank if you don't have a gift card.
+                        </small>
+
+                    </section>
+
+                    <!-- 04 GIFT OPTIONS -->
+                    <section class="pt-checkout-card">
+
+                        <div class="pt-section-heading">
+                            <span class="pt-step-number">04</span>
+                            <div>
+                                <h2>Special Gift Options</h2>
+                                <p>Make someone's reading experience extra special.</p>
+                            </div>
+                        </div>
+
+                        <label class="pt-gift-wrap-option">
+                            <span class="pt-gift-wrap-left">
+                                <input type="checkbox" name="is_gift" value="1" id="is-gift-option">
+                                <span class="pt-gift-wrap-icon">💝</span>
+                                <span class="pt-gift-wrap-text">
+                                    <strong>This is a gift</strong>
+                                    <small>Add the recipient's name and a personal message.</small>
+                                </span>
+                            </span>
+                        </label>
+                        <div class="form-group">
+                            <label for="gift_recipient">Recipient name</label>
+                            <input type="text" id="gift_recipient" name="gift_recipient" maxlength="100"
+                                   placeholder="Enter recipient name">
+                        </div>
+
+                        <label class="pt-gift-wrap-option">
+
+                            <span class="pt-gift-wrap-left">
+
+                                <input type="checkbox"
+                                       name="gift_wrap"
+                                       value="1">
+
+                                <span class="pt-gift-wrap-icon">🎁</span>
+
+                                <span class="pt-gift-wrap-text">
+                                    <strong>Premium Gift Wrapping</strong>
+                                    <small>Beautiful wrapping for your books.</small>
+                                </span>
+
+                            </span>
+
+                            <strong class="pt-gift-wrap-price">
+                                + {{ 3000 | money }}
+                            </strong>
+
+                        </label>
+
+                        <div class="pt-gift-message">
+
+                            <label for="gift_message">
+                                Personal Gift Message
+                                <span>OPTIONAL</span>
+                            </label>
+
+                            <textarea id="gift_message"
+                                      name="gift_message"
+                                      maxlength="150"
+                                      rows="3"
+                                      placeholder="Write something special..."></textarea>
+
+                            <div class="pt-message-footer">
+                                <small>Maximum 150 characters</small>
+                                <small id="message-counter">0/150</small>
+                            </div>
+
+                        </div>
+
+                    </section>
+
+                    <!-- MOBILE PLACE ORDER -->
+                    <div class="pt-mobile-order-button">
+                        <button type="submit" class="pt-place-order-btn">
+                            <span>🔒</span>
+                            Place Order
+                            <span>→</span>
+                        </button>
+                    </div>
+
+                </form>
+
+                {% else %}
+
+                <section class="pt-checkout-card pt-empty-address">
+                    <div class="pt-empty-icon">📍</div>
+                    <h2>Add Your Delivery Address</h2>
+                    <p>Please save a delivery address before placing your order.</p>
+
+                    <a href="{{ url_for('shop.addresses') }}"
+                       class="pt-primary-link">
+                        + Add Delivery Address
+                    </a>
+                </section>
+
+                {% endif %}
+
+                <div class="pt-checkout-security">
+                    <span>🔒</span>
+                    <div>
+                        <strong>Safe and Secure Checkout</strong>
+                        <p>Your personal information is protected.</p>
+                    </div>
+                </div>
+
+            </main>
+
+            <!-- RIGHT COLUMN: ORDER SUMMARY -->
+            <aside class="pt-order-sidebar">
+
+                <div class="pt-summary-card">
+
+                    <div class="pt-summary-heading">
+                        <div>
+                            <span class="pt-checkout-eyebrow">YOUR PURCHASE</span>
+                            <h2>Order Summary</h2>
+                        </div>
+
+                        <span class="pt-item-count">
+                            {{ items | length }} Items
+                        </span>
+                    </div>
+
+                    {% if items %}
+
+                    <!-- BOOK ITEMS -->
+                    <div class="pt-summary-products">
+
+                        {% for item in items %}
+
+                        <div class="pt-summary-product">
+
+                            <div class="pt-book-cover">
+
+                                {% if item["cover_image"] %}
+
+                                    <img
+                                        src="{{ url_for('static', filename='images/' ~ item['cover_image']) }}"
+                                        alt="{{ item['title'] }} cover"
+                                        loading="lazy"
+                                        onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                                    >
+
+                                    <div class="pt-book-cover-fallback"
+                                         style="display:none;">
+                                        <span>📖</span>
+                                        <small>{{ item["title"] }}</small>
+                                    </div>
+
+                                {% else %}
+
+                                    <div class="pt-book-cover-fallback">
+                                        <span>📖</span>
+                                        <small>{{ item["title"] }}</small>
+                                    </div>
+
+                                {% endif %}
+
+                            </div>
+
+                            <div class="pt-summary-product-info">
+                                <strong>{{ item["title"] }}</strong>
+
+                                <small>
+                                    Qty {{ item["quantity"] }}
+                                    × {{ item["price_paise"] | money }}
+                                </small>
+                            </div>
+
+                            <strong class="pt-product-subtotal">
+                                {{ item["subtotal_paise"] | money }}
+                            </strong>
+
+                        </div>
+
+                        {% endfor %}
+
+                    </div>
+
+                    <!-- PRICE DETAILS -->
+                    <div class="pt-price-breakdown">
+
+                        <div>
+                            <span>Subtotal</span>
+                            <strong>
+                                {{ subtotal_paise | default(total_paise) | money }}
+                            </strong>
+                        </div>
+
+                        {% if discount_paise %}
+                        <div class="pt-discount-row">
+                            <span>
+                                Coupon
+                                {% if coupon_code %}
+                                    <small>{{ coupon_code }}</small>
+                                {% endif %}
+                            </span>
+
+                            <strong>−{{ discount_paise | money }}</strong>
+                        </div>
+                        {% endif %}
+
+                        <div>
+                            <span>Shipping</span>
+                            <strong>
+                                {{ shipping_paise | default(0) | money }}
+                            </strong>
+                        </div>
+
+                        <div>
+                            <span>Tax (GST 5%)</span>
+                            <strong>
+                                {{ tax_paise | default(0) | money }}
+                            </strong>
+                        </div>
+
+                    </div>
+
+                    <!-- GRAND TOTAL -->
+                    <div class="pt-grand-total">
+                        <div>
+                            <strong>Total Amount</strong>
+                            <small>Inclusive of applicable taxes</small>
+                        </div>
+
+                        <strong>{{ total_paise | money }}</strong>
+                    </div>
+
+                    {% if addresses %}
+                    <div class="pt-desktop-order-button">
+                        <button type="submit"
+                                form="checkout-main-form"
+                                class="pt-place-order-btn">
+                            <span>🔒</span>
+                            Place Order
+                            <span>→</span>
+                        </button>
+                    </div>
+                    {% endif %}
+
+                    <div class="pt-summary-trust">
+
+                        <div>
+                            <span>✓</span>
+                            <p>
+                                <strong>Secure Shopping</strong>
+                                <small>Your checkout is protected.</small>
+                            </p>
+                        </div>
+
+                        <div>
+                            <span>◇</span>
+                            <p>
+                                <strong>Reserved Books</strong>
+                                <small>Your selected stock is held temporarily.</small>
+                            </p>
+                        </div>
+
+                    </div>
+
+                    {% else %}
+
+                    <div class="pt-empty-cart">
+                        <span>🛒</span>
+                        <h2>Your cart is empty</h2>
+                        <p>Add books to continue shopping.</p>
+
+                        <a href="{{ url_for('shop.home') }}"
+                           class="pt-primary-link">
+                            Browse Books
+                        </a>
+                    </div>
+
+                    {% endif %}
+
+                </div>
+
+            </aside>
+
+        </div>
+    </div>
+</section>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    // Show recipient fields only when the order is marked as a gift.
+    const giftToggle = document.getElementById("is-gift-option");
+    const recipientInput = document.getElementById("gift_recipient");
+    const recipientGroup = recipientInput ? recipientInput.closest(".form-group") : null;
+    function updateGiftFields() {
+        if (recipientGroup && giftToggle) recipientGroup.hidden = !giftToggle.checked;
+        if (recipientInput && giftToggle) recipientInput.required = giftToggle.checked;
+    }
+    if (giftToggle) {
+        giftToggle.addEventListener("change", updateGiftFields);
+        updateGiftFields();
+    }
+
+    // Gift message character counter
+    const message = document.getElementById("gift_message");
+    const counter = document.getElementById("message-counter");
+
+    if (message && counter) {
+        function updateCounter() {
+            counter.textContent = message.value.length + "/150";
+        }
+
+        message.addEventListener("input", updateCounter);
+        updateCounter();
+    }
+
+    // Prevent accidental double submission
+    const form = document.getElementById("checkout-main-form");
+
+    if (form) {
+        form.addEventListener("submit", function () {
+
+            if (!form.checkValidity()) {
+                return;
+            }
+
+            const buttons = document.querySelectorAll(
+                '.pt-place-order-btn'
+            );
+
+            buttons.forEach(function (button) {
+                button.disabled = true;
+                button.innerHTML = "Processing Order...";
+            });
+        });
+    }
+
+});
+</script>
+
+{% endblock %}

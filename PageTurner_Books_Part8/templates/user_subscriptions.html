@@ -1,0 +1,207 @@
+
+{% extends "base.html" %}
+
+{% block title %}My Subscriptions | PageTurner Books{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/user_subscriptions.css') }}">
+{% endblock %}
+
+{% block content %}
+
+<section class="my-subscriptions-wrapper">
+
+    <!-- PAGE HEADER -->
+    <div class="my-subscriptions-heading">
+
+        <div>
+            <span class="subscription-eyebrow">
+                YOUR PAGETURNER MEMBERSHIP
+            </span>
+
+            <h1>My Subscriptions</h1>
+
+            <p>
+                Keep your favourite reading categories close
+                and manage your subscriptions in one place.
+            </p>
+        </div>
+
+        <a href="{{ url_for('advanced.subscribe') }}"
+           class="new-subscription-btn">
+            <span>＋</span> New Subscription
+        </a>
+
+    </div>
+
+
+    <!-- SUBSCRIPTION CONTENT -->
+    {% if subscriptions %}
+
+        <div class="subscription-summary">
+            <div class="summary-icon">📚</div>
+
+            <div>
+                <strong>{{ subscriptions|length }}</strong>
+                <span>
+                    Total Subscription{{ 's' if subscriptions|length != 1 else '' }}
+                </span>
+            </div>
+        </div>
+
+        <div class="my-subscription-grid">
+
+            {% for subscription in subscriptions %}
+
+                <article class="my-subscription-card">
+
+                    <div class="my-card-top">
+
+                        <div class="my-category-icon">
+                            📖
+                        </div>
+
+                        {% if subscription.active %}
+                            <span class="my-status active">
+                                <span class="status-dot"></span>
+                                Active
+                            </span>
+                        {% else %}
+                            <span class="my-status cancelled">
+                                Cancelled
+                            </span>
+                        {% endif %}
+
+                    </div>
+
+
+                    <div class="my-card-content">
+
+                        <span class="category-label">
+                            BOOK CATEGORY
+                        </span>
+
+                        <h2>
+                            {{ subscription.category_name }}
+                        </h2>
+
+                        <p class="subscription-reference">
+                            Subscription #{{ subscription.id }}
+                        </p>
+
+                    </div>
+
+
+                    <div class="my-card-divider"></div>
+
+
+                    <div class="my-card-details">
+
+                        <div class="detail-item">
+                            <span>Created Date</span>
+
+                            <strong>
+                                {{ subscription.created_at }}
+                            </strong>
+                        </div>
+
+                        <div class="detail-item">
+                            <span>Next Due Date</span>
+
+                            <strong>
+                                {{ subscription.next_due_date }}
+                            </strong>
+                        </div>
+
+                    </div>
+
+
+                    <div class="my-card-actions">
+
+                        {% if subscription.active %}
+
+                            <form method="POST"
+                                  action="{{ url_for(
+                                      'advanced.cancel_subscription',
+                                      subscription_id=subscription.id
+                                  ) }}">
+
+                                <input type="hidden"
+                                       name="csrf_token"
+                                       value="{{ csrf_token() }}">
+
+                                <button type="submit"
+                                        class="my-cancel-btn"
+                                        onclick="return confirm('Are you sure you want to cancel this subscription?')">
+
+                                    Cancel Subscription
+
+                                </button>
+
+                            </form>
+
+                        {% else %}
+
+                            <button class="my-cancelled-btn" disabled>
+                                Subscription Cancelled
+                            </button>
+
+                        {% endif %}
+
+                    </div>
+
+                </article>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <!-- EMPTY STATE -->
+        <div class="my-empty-state">
+
+            <div class="empty-book-icon">
+                📚
+            </div>
+
+            <span class="empty-eyebrow">
+                YOUR READING JOURNEY STARTS HERE
+            </span>
+
+            <h2>No Subscriptions Yet</h2>
+
+            <p>
+                You haven't subscribed to any book categories.
+                Discover your favourite genres and start
+                managing your reading interests.
+            </p>
+
+            <a href="{{ url_for('advanced.subscribe') }}"
+               class="empty-subscribe-btn">
+                Explore Categories →
+            </a>
+
+        </div>
+
+    {% endif %}
+
+
+    <!-- BACK TO HOME -->
+    <div class="subscriptions-footer">
+
+        <a href="/" class="back-home-btn">
+            <span>←</span>
+            Back to Home
+        </a>
+
+        <p>
+            Made for readers, inspired by stories.
+        </p>
+
+    </div>
+
+</section>
+
+{% endblock %}

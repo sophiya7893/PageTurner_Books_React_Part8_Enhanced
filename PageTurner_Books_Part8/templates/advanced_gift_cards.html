@@ -1,0 +1,239 @@
+{% extends "base.html" %}
+
+{% block title %}Gift Cards - PageTurner Books{% endblock %}
+
+{% block content %}
+
+<div class="page-container">
+
+    <!-- =====================================================
+         PAGE HEADER
+    ====================================================== -->
+    <div class="card">
+
+        <h1>🎁 Gift Cards</h1>
+
+        <p>
+            Create PageTurner Books gift cards and view the balance
+            of previously created cards.
+        </p>
+
+    </div>
+
+
+    <!-- =====================================================
+         NEW GIFT CARD CODE
+    ====================================================== -->
+    {% if shown_code %}
+
+    <div class="card">
+
+        <span class="status-badge success">
+            ✓ Gift Card Created
+        </span>
+
+        <h2>Your Gift Card Code</h2>
+
+        <div class="flash-message flash-success">
+            Your gift card was created successfully.
+            Copy the code now because it may not be shown again.
+        </div>
+
+        <div class="gift-card">
+
+            <h3>📚 PageTurner Books</h3>
+
+            <p>Gift Card</p>
+
+            <div class="gift-card-code">
+                {{ shown_code }}
+            </div>
+
+            <p>
+                Use this code during checkout.
+            </p>
+
+        </div>
+
+    </div>
+
+    {% endif %}
+
+
+    <!-- =====================================================
+         BUY / CREATE GIFT CARD
+    ====================================================== -->
+    <div class="form-card">
+
+        <h2>Buy a Gift Card</h2>
+
+        <p>
+            Choose the amount you want to add to the gift card.
+        </p>
+
+
+        <form method="POST">
+
+            <input
+                type="hidden"
+                name="csrf_token"
+                value="{{ csrf_token() }}"
+            >
+
+
+            <div>
+
+                <label for="amount_paise">
+                    Gift Card Amount
+                </label>
+
+                <input
+                    id="amount_paise"
+                    type="number"
+                    name="amount_paise"
+                    min="10000"
+                    step="100"
+                    value="50000"
+                    required
+                >
+
+                <span class="form-help">
+                    Amount is entered in paise.
+                    For example, 50000 paise = ₹500.00.
+                    Minimum gift card value is ₹100.00.
+                </span>
+
+            </div>
+
+
+            <div class="page-actions">
+
+                <button type="submit">
+                    🎁 Buy Gift Card
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+
+    <!-- =====================================================
+         GIFT CARD LIST
+    ====================================================== -->
+    <div class="card">
+
+        <h2>My Gift Cards</h2>
+
+        <p>
+            View your previously created gift cards and their
+            remaining balances.
+        </p>
+
+
+        {% if cards %}
+
+        <div class="data-table-wrapper">
+
+            <table class="data-table">
+
+                <thead>
+
+                    <tr>
+                        <th>Card</th>
+                        <th>Balance</th>
+                        <th>Status</th>
+                    </tr>
+
+                </thead>
+
+
+                <tbody>
+
+                    {% for c in cards %}
+
+                    <tr>
+
+                        <td>
+                            <strong>
+                                Gift Card #{{ c.id }}
+                            </strong>
+                        </td>
+
+
+                        <td>
+                            <strong>
+                                {{ c.balance_paise | money }}
+                            </strong>
+                        </td>
+
+
+                        <td>
+
+                            {% if c.balance_paise > 0 %}
+
+                            <span class="status-badge success">
+                                Active
+                            </span>
+
+                            {% else %}
+
+                            <span class="status-badge danger">
+                                Used
+                            </span>
+
+                            {% endif %}
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        {% else %}
+
+        <div class="empty-state">
+
+            <span>🎁</span>
+
+            <strong>No Gift Cards Yet</strong>
+
+            <p>
+                Create your first PageTurner Books gift card using
+                the form above.
+            </p>
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+
+    
+
+
+    <!-- =====================================================
+         BACK TO ADMIN
+    ====================================================== -->
+    <div class="page-actions no-print">
+
+        <a
+            href="{{ url_for('admin.admin_dashboard') }}"
+            class="button"
+        >
+            ← Back to Admin Dashboard
+        </a>
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Staff Permissions | PageTurner Books{% endblock %}
+{% block content %}
+<section class="feature-page"><div class="feature-heading"><p class="feature-eyebrow">ADMIN TOOLS</p><h1>Staff Permissions</h1><p>Assign or remove staff access. Administrator accounts are protected on this page.</p></div>
+ <a href="{{ url_for('admin.admin_dashboard') }}"
+           class="back-dashboard-btn">
+            <span>←</span>
+            Back to Dashboard
+        </a>
+<div class="feature-list">{% for user in users %}<div class="feature-list-row"><div><strong>{{ user.name }}</strong><p>{{ user.email }} · Current role: <span class="role-pill role-{{ user.role }}">{{ user.role }}</span></p></div>{% if user.role != 'admin' and user.id != session.get('user_id') %}<form method="post" class="role-form"><input type="hidden" name="_csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="user_id" value="{{ user.id }}"><select name="role" aria-label="Role for {{ user.name }}"><option value="customer" {% if user.role == 'customer' %}selected{% endif %}>Customer</option><option value="staff" {% if user.role == 'staff' %}selected{% endif %}>Staff</option></select><button type="submit" class="shop-btn shop-btn-primary">Update role</button></form>{% else %}<span class="permission-protected">Protected</span>{% endif %}</div>{% endfor %}</div></section>
+{% endblock %}

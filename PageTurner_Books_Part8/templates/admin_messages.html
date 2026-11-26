@@ -1,0 +1,78 @@
+
+{% extends "base.html" %}
+
+{% block title %}
+Contact Messages - PageTurner Books
+{% endblock %}
+
+{% block content %}
+
+<section class="page-container contact-messages-page">
+
+    <div class="contact-messages-header">
+
+        <div>
+            <h1>Contact Messages</h1>
+            <p>View and manage customer messages.</p>
+        </div>
+
+        <a href="{{ url_for('admin.admin_dashboard') }}"
+           class="back-dashboard-btn">
+            <span>←</span>
+            Back to Dashboard
+        </a>
+
+    </div>
+
+    {% for m in messages %}
+
+        <article class="card contact-message-card">
+
+            <p>
+                <strong>{{ m.name }}</strong>
+                · {{ m.email }}
+                · {{ m.created_at }}
+            </p>
+
+            <p>{{ m.text }}</p>
+
+            <p>
+                Status:
+                {% if m.is_read %}
+                    <span class="message-read">Read</span>
+                {% else %}
+                    <span class="message-unread">Unread</span>
+                {% endif %}
+            </p>
+
+            {% if not m.is_read %}
+
+                <form method="post"
+                      action="{{ url_for('extras.admin_message_read', message_id=m.id) }}">
+
+                    <input type="hidden"
+                           name="csrf_token"
+                           value="{{ csrf_token() }}">
+
+                    <button type="submit"
+                            class="shop-btn shop-btn-primary">
+                        Mark as Read
+                    </button>
+
+                </form>
+
+            {% endif %}
+
+        </article>
+
+    {% else %}
+
+        <div class="card">
+            <p>No messages yet.</p>
+        </div>
+
+    {% endfor %}
+
+</section>
+
+{% endblock %}

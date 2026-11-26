@@ -1,0 +1,189 @@
+
+{% extends "base.html" %}
+
+{% block title %}Seven-Day Sales | PageTurner Books{% endblock %}
+
+{% block content %}
+
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='style.css') }}">
+
+<section class="sales-page">
+    <div class="sales-container">
+
+        <!-- Back to Dashboard -->
+        <a href="{{ url_for('admin.admin_dashboard') }}"
+           class="sales-back-button">
+            <span>←</span> Back to Dashboard
+        </a>
+
+        <!-- Header -->
+        <header class="sales-header">
+            <div>
+                <span class="sales-eyebrow">PAGETURNER BOOKS · ADMIN ANALYTICS</span>
+                <h1>Seven-Day Sales Report</h1>
+                <p>
+                    Monitor your bookstore's daily sales performance
+                    and revenue for the last seven days.
+                </p>
+            </div>
+
+            <div class="sales-header-icon">📊</div>
+        </header>
+
+        <!-- Summary Cards -->
+        <div class="sales-summary">
+
+            <div class="sales-summary-card">
+                <div class="sales-card-top">
+                    <span>Total Sales</span>
+                    <span class="sales-icon">💰</span>
+                </div>
+
+                <h2>
+                    {% set total_sales = namespace(value=0) %}
+                    {% for day in days %}
+                        {% set total_sales.value = total_sales.value + day.sales_paise %}
+                    {% endfor %}
+                    {{ total_sales.value|money }}
+                </h2>
+
+                <p>Revenue generated in 7 days</p>
+            </div>
+
+            <div class="sales-summary-card">
+                <div class="sales-card-top">
+                    <span>Daily Average</span>
+                    <span class="sales-icon">📈</span>
+                </div>
+
+                <h2>
+                    {{ (total_sales.value // 7)|money }}
+                </h2>
+
+                <p>Average daily revenue</p>
+            </div>
+
+            <div class="sales-summary-card">
+                <div class="sales-card-top">
+                    <span>Days Tracked</span>
+                    <span class="sales-icon">📅</span>
+                </div>
+
+                <h2>{{ days|length }}</h2>
+
+                <p>Daily sales records</p>
+            </div>
+
+        </div>
+
+        <!-- Sales Chart -->
+        <div class="sales-chart-card">
+
+            <div class="sales-chart-heading">
+                <div>
+                    <span class="sales-section-label">SALES OVERVIEW</span>
+                    <h2>Daily Revenue Performance</h2>
+                    <p>Compare sales revenue across the last seven days.</p>
+                </div>
+
+                <span class="chart-heading-icon">📉</span>
+            </div>
+
+            <div class="sales-chart">
+
+                {% for day in days %}
+                <div class="sales-bar-column">
+
+                    <div class="sales-bar-value">
+                        {{ day.sales_paise|money }}
+                    </div>
+
+                    <div class="chart-bar"
+     style="--bar-height: {{ day.height }}%;">
+</div>
+
+                    <div class="sales-bar-label">
+                        {{ day.day }}
+                    </div>
+
+                </div>
+                {% else %}
+                <div class="sales-empty">
+                    <span>📊</span>
+                    <h3>No sales data available</h3>
+                    <p>Daily sales information will appear here when available.</p>
+                </div>
+                {% endfor %}
+
+            </div>
+
+            <div class="sales-chart-footer">
+                <span class="sales-legend-dot"></span>
+                <span>Daily sales revenue</span>
+            </div>
+
+        </div>
+
+        <!-- Daily Sales Details -->
+        <div class="sales-details-card">
+
+            <div class="sales-details-heading">
+                <div>
+                    <span class="sales-section-label">DAILY BREAKDOWN</span>
+                    <h2>Sales Details</h2>
+                </div>
+            </div>
+
+            <div class="sales-table-wrapper">
+                <table class="sales-table">
+                    <thead>
+                        <tr>
+                            <th>Day</th>
+                            <th>Sales Revenue</th>
+                            <th>Performance</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for day in days %}
+                        <tr>
+                            <td class="sales-day-name">{{ day.day }}</td>
+
+                            <td class="sales-revenue">
+                                {{ day.sales_paise|money }}
+                            </td>
+
+                            <td>
+                                {% if day.sales_paise > 0 %}
+                                    <span class="sales-status-positive">
+                                        Sales Recorded
+                                    </span>
+                                {% else %}
+                                    <span class="sales-status-neutral">
+                                        No Sales
+                                    </span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="3" class="sales-empty-table">
+                                No daily records available.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+
+        <p class="sales-footer">
+            PageTurner Books · Seven-Day Sales Analytics
+        </p>
+
+    </div>
+</section>
+
+{% endblock %}

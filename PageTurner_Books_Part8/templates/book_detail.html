@@ -1,0 +1,540 @@
+{% extends "base.html" %}
+
+{% block title %}
+{{ book["title"] }} - PageTurner Books
+{% endblock %}
+
+
+{% from "macros.html" import rating_stars %}
+{% block content %}
+
+<section class="book-detail-page">
+
+    <div class="page-container">
+
+        <!-- =================================================
+             BREADCRUMB
+        ================================================== -->
+
+        <nav class="breadcrumb">
+
+            <a href="{{ url_for('shop.home') }}">
+                Home
+            </a>
+
+            <span>
+                /
+            </span>
+
+            <a href="{{ url_for('shop.home') }}#books">Books</a>
+            <span aria-hidden="true">›</span>
+            <span>{{ book["title"] }}</span>
+
+        </nav>
+
+
+        <!-- =================================================
+             BOOK
+        ================================================== -->
+
+        <nav class="book-detail-tabs" aria-label="Book information tabs">
+            <button type="button" class="is-active" data-book-tab="description">Description</button>
+            <button type="button" data-book-tab="details">Details</button>
+            <button type="button" data-book-tab="reviews">Reviews</button>
+        </nav>
+
+        <div class="book-detail-grid">
+
+            <!-- =============================================
+                 COVER
+            ============================================== -->
+
+            <div class="book-detail-cover book-detail-cover-zoom">
+
+                {% if book.get('cover_image') %}
+                <img
+                    src="{{ url_for('static', filename='images/' ~ book['cover_image']) }}"
+                    alt="{{ book['title'] }}"
+                    loading="lazy"
+                    data-book-title="{{ book['title'] }}"
+                    onerror="showCoverPlaceholder(this)"
+                >
+                {% else %}
+                <div class="book-cover cover-placeholder">{{ book['title'] }}</div>
+                {% endif %}
+
+            </div>
+
+
+            <!-- =============================================
+                 DETAILS
+            ============================================== -->
+
+            <div class="book-detail-info">
+
+                <span class="section-eyebrow">
+                    BOOK DETAILS
+                </span>
+
+                <h1>
+                    {{ book["title"] }}
+                </h1>
+                {% if book.get('is_new_arrival') %}<span class="feature-ribbon inline-ribbon">New arrival</span>{% endif %}
+                {% if book.get('coming_soon') %}<p class="coming-soon-note">Coming soon — release date: {{ book['release_date'] }}</p>{% endif %}
+
+                <p class="book-detail-author">
+                    by <a href="{{ url_for('features.author_page', name=book['author']) }}">{{ book["author"] }}</a>
+                </p>
+
+
+                <!-- =========================================
+                     STEP 55
+                     RATING
+                ========================================== -->
+
+                <div class="book-detail-rating">{{ rating_stars(book.get('average_rating', 0), book.get('review_count', 0)) }}</div>
+
+
+                <!-- =========================================
+                     CATEGORIES
+                ========================================== -->
+
+                {% if categories %}
+
+                    <div class="book-meta-list" data-book-tab-panel="details">
+
+                        {% for category in categories %}
+
+                            <a
+                                href="{{ url_for(
+                                    'shop.home',
+                                    category=category['name']
+                                ) }}"
+                                class="category-pill"
+                            >
+                                {{ category["name"] }}
+                            </a>
+
+                        {% endfor %}
+
+                    </div>
+
+                {% endif %}
+
+
+                <!-- =========================================
+                     TAGS
+                ========================================== -->
+
+                {% if tags %}
+
+                    <div class="book-tag-list">
+
+                        {% for tag in tags %}
+
+                            <span class="book-tag">
+                                {{ tag["name"] }}
+                            </span>
+
+                        {% endfor %}
+
+                    </div>
+
+                {% endif %}
+
+
+                <!-- =========================================
+                     DESCRIPTION
+                ========================================== -->
+
+                <div class="book-description" data-book-tab-panel="description">
+
+                    <p>
+                        {{ book["description"] }}
+                    </p>
+
+                </div>
+
+
+                <!-- =========================================
+                     PRICE
+                ========================================== -->
+
+                <div class="book-detail-price">
+                    {{ book["price_paise"]|money }}
+                </div>
+
+
+                <!-- =========================================
+                     STEP 51
+                     STOCK
+                ========================================== -->
+
+                <div class="book-detail-stock">
+
+                    {% if book["available_stock"]|int == 0 %}
+
+                        <span class="stock-badge out-of-stock">
+                            Out of stock
+                        </span>
+
+                    {% elif book["available_stock"]|int <= low_stock_limit %}
+
+                        <span class="stock-badge low-stock">
+                            Only {{ book["available_stock"] }} left
+                        </span>
+
+                    {% else %}
+
+                        <span class="stock-badge in-stock">
+                            In stock
+                        </span>
+
+                    {% endif %}
+
+                </div>
+
+
+                <!-- =========================================
+                     CART
+                ========================================== -->
+
+                {% if book["available_stock"]|int > 0 %}
+
+                    <form
+                        method="POST"
+                        action="{{ url_for(
+                            'shop.add_to_cart',
+                            book_id=book['id']
+                        ) }}"
+                        class="book-detail-cart"
+                    >
+
+                        <input
+                            type="hidden"
+                            name="_csrf_token"
+                            value="{{ csrf_token() }}"
+                        >
+
+
+                        <div class="quantity-field">
+
+                            <label for="quantity">
+                                Quantity
+                            </label>
+
+                            <input
+                                type="number"
+                                id="quantity"
+                                name="quantity"
+                                value="1"
+                                min="1"
+                                max="{{ book['stock'] }}"
+                                required
+                            >
+
+                        </div>
+
+
+                        <button
+                            type="submit"
+                            class="shop-btn shop-btn-primary"
+                        >
+                            Add to Cart
+                        </button>
+
+                    </form>
+
+                {% else %}
+
+                    <button
+                        type="button"
+                        class="shop-btn shop-btn-disabled"
+                        disabled
+                    >
+                        Out of Stock
+                    </button>
+
+                {% endif %}
+
+
+                <!-- =========================================
+                     STEP 52
+                     WISHLIST
+                ========================================== -->
+
+                {% if current_user %}
+
+                    <form
+                        method="POST"
+                        action="{{ url_for(
+                            'shop.toggle_wishlist',
+                            book_id=book['id']
+                        ) }}"
+                        class="detail-wishlist-form"
+                    >
+
+                        <input
+                            type="hidden"
+                            name="_csrf_token"
+                            value="{{ csrf_token() }}"
+                        >
+
+                        <button
+                            type="submit"
+                            class="shop-btn shop-btn-secondary"
+                        >
+
+                            {% if in_wishlist %}
+
+                                ♥ Remove from Wishlist
+
+                            {% else %}
+
+                                ♡ Add to Wishlist
+
+                            {% endif %}
+
+                        </button>
+
+                    </form>
+
+                {% else %}
+
+                    <p class="login-hint">
+
+                        <a href="{{ url_for('auth.login') }}">
+                            Log in
+                        </a>
+
+                        to save this book to your wishlist.
+
+                    </p>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+
+        <!-- =================================================
+             STEP 55
+             REVIEWS
+        ================================================== -->
+
+        <section class="reviews-section" data-book-tab-panel="reviews">
+
+            <div class="section-heading">
+
+                <span class="section-eyebrow">
+                    CUSTOMER REVIEWS
+                </span>
+
+                <h2>
+                    Reviews
+                </h2>
+
+            </div>
+
+
+            <!-- =============================================
+                 REVIEW FORM
+            ============================================== -->
+
+            {% if current_user %}
+
+                {% if can_review %}
+
+                    <form
+                        method="POST"
+                        action="{{ url_for(
+                            'shop.add_review',
+                            book_id=book['id']
+                        ) }}"
+                        class="review-form"
+                    >
+
+                        <input
+                            type="hidden"
+                            name="_csrf_token"
+                            value="{{ csrf_token() }}"
+                        >
+
+
+                        <div class="form-group">
+
+                            <label for="rating">
+                                Rating
+                            </label>
+
+                            <select
+                                id="rating"
+                                name="rating"
+                                required
+                            >
+
+                                <option value="">
+                                    Choose rating
+                                </option>
+
+                                <option value="5">
+                                    5 - Excellent
+                                </option>
+
+                                <option value="4">
+                                    4 - Very Good
+                                </option>
+
+                                <option value="3">
+                                    3 - Good
+                                </option>
+
+                                <option value="2">
+                                    2 - Fair
+                                </option>
+
+                                <option value="1">
+                                    1 - Poor
+                                </option>
+
+                            </select>
+
+                        </div>
+
+
+                        <div class="form-group">
+
+                            <label for="comment">
+                                Review
+                            </label>
+
+                            <textarea
+                                id="comment"
+                                name="comment"
+                                rows="5"
+                                maxlength="200"
+                                required
+                            ></textarea>
+                            <small data-character-counter>0 / 200</small>
+
+                        </div>
+
+
+                        <button
+                            type="submit"
+                            class="shop-btn shop-btn-primary"
+                        >
+                            Submit Review
+                        </button>
+
+                    </form>
+
+
+                {% elif already_reviewed %}
+
+                    <div class="review-message">
+
+                        You have already reviewed this book.
+
+                    </div>
+
+
+                {% else %}
+
+                    <div class="review-message">
+
+                        Purchase this book before submitting
+                        a review.
+
+                    </div>
+
+                {% endif %}
+
+            {% else %}
+
+                <div class="review-message">
+
+                    <a href="{{ url_for('auth.login') }}">
+                        Log in
+                    </a>
+
+                    to review a book you purchased.
+
+                </div>
+
+            {% endif %}
+
+
+            <!-- =============================================
+                 REVIEW LIST
+            ============================================== -->
+
+            {% if reviews %}
+
+                <div class="review-list">
+
+                    {% for review in reviews %}
+
+                        <article class="review-card">
+
+                            <div class="review-header">
+
+                                <strong>
+                                    {{ review["user_name"] }}
+                                </strong>
+
+                                <span class="review-rating">
+
+                                    {% for number in range(
+                                        review["rating"]
+                                    ) %}
+                                        ★
+                                    {% endfor %}
+
+                                </span>
+
+                            </div>
+
+
+                            <p>
+                                {{ review["comment"] }}
+                            </p>
+
+
+                            <small>
+                                {{ review["created_at"] }} · Helpful votes: {{ review["helpful_count"]|default(0) }}
+                            </small>
+                            {% if current_user %}
+                            <div class="review-actions">
+                                <form method="post" action="{{ url_for('features.helpful_review', review_id=review['id']) }}"><input type="hidden" name="_csrf_token" value="{{ csrf_token() }}"><button class="shop-btn shop-btn-secondary">Helpful</button></form>
+                                <form method="post" action="{{ url_for('features.report_review', review_id=review['id']) }}"><input type="hidden" name="_csrf_token" value="{{ csrf_token() }}"><input name="reason" maxlength="300" placeholder="Reason for report" required><button class="shop-btn shop-btn-secondary">Report</button></form>
+                            </div>
+                            {% endif %}
+
+                        </article>
+
+                    {% endfor %}
+
+                </div>
+
+            {% else %}
+
+                <div class="empty-state compact">
+
+                    <p>
+                        No reviews yet. Be the first verified
+                        buyer to review this book.
+                    </p>
+
+                </div>
+
+            {% endif %}
+
+        </section>
+
+    </div>
+
+</section>
+
+{% endblock %}

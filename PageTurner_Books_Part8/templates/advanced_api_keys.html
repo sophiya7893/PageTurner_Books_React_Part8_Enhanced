@@ -1,0 +1,315 @@
+{% extends "base.html" %}
+
+{% block title %}API Keys - PageTurner Books{% endblock %}
+
+{% block content %}
+
+<div class="page-container">
+
+    <!-- =====================================================
+         PAGE HEADER
+    ====================================================== -->
+    <div class="card">
+
+        <h1>🔑 API Keys</h1>
+
+        <p>
+            Create and manage API keys for accessing PageTurner Books
+            API services.
+        </p>
+
+    </div>
+
+
+    <!-- =====================================================
+         NEW API KEY - SHOWN ONCE
+    ====================================================== -->
+    {% if shown_key %}
+
+    <div class="card">
+
+        <span class="status-badge success">
+            ✓ API Key Created
+        </span>
+
+        <h2>Your New API Key</h2>
+
+        <div class="flash-message flash-success">
+            <strong>Copy this key now.</strong>
+            For security, the full API key is shown only once.
+        </div>
+
+        <div class="api-key">
+            {{ shown_key }}
+        </div>
+
+        <p class="help-text">
+            Store this key somewhere secure. If you lose it,
+            create a new key and delete the old one.
+        </p>
+
+    </div>
+
+    {% endif %}
+
+
+    <!-- =====================================================
+         CREATE API KEY
+    ====================================================== -->
+    <div class="form-card">
+
+        <h2>Create API Key</h2>
+
+        
+
+
+        <form method="POST">
+
+            <input
+                type="hidden"
+                name="csrf_token"
+                value="{{ csrf_token() }}"
+            >
+
+
+            <!-- LABEL -->
+            <div>
+
+                <label for="label">
+                    Key Label
+                </label>
+
+                <input
+                    id="label"
+                    type="text"
+                    name="label"
+                    maxlength="100"
+                    placeholder="Example: Book catalogue integration"
+                    autocomplete="off"
+                >
+
+                <span class="form-help">
+                    Use a label that helps you remember where this
+                    API key is being used.
+                </span>
+
+            </div>
+
+
+            <!-- SCOPE -->
+            <div>
+
+                <label for="scope">
+                    Permission Scope
+                </label>
+
+                <select
+                    id="scope"
+                    name="scope"
+                    required
+                >
+
+                    <option value="read_books">
+                        Read Books
+                    </option>
+
+                    <option value="read_orders">
+                        Read Orders
+                    </option>
+
+                </select>
+
+                <span class="form-help">
+                    Read Books allows catalogue access.
+                    Read Orders allows order information access.
+                </span>
+
+            </div>
+
+
+            <div class="page-actions">
+
+                <button type="submit">
+                    🔑 Create API Key
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+
+    <!-- =====================================================
+         EXISTING API KEYS
+    ====================================================== -->
+    <div class="card">
+
+        <h2>Existing API Keys</h2>
+
+        <p>
+            Review your active API keys and remove keys that
+            are no longer required.
+        </p>
+
+
+        {% if keys %}
+
+        <div class="data-table-wrapper">
+
+            <table class="data-table">
+
+                <thead>
+
+                    <tr>
+                        <th>Label</th>
+                        <th>Scope</th>
+                        <th>Created</th>
+                        <th>Action</th>
+                    </tr>
+
+                </thead>
+
+
+                <tbody>
+
+                    {% for k in keys %}
+
+                    <tr>
+
+                        <!-- LABEL -->
+                        <td>
+
+                            <strong>
+                                {{ k["label"] or "API Key" }}
+                            </strong>
+
+                        </td>
+
+
+                        <!-- SCOPE -->
+                        <td>
+
+                            {% if k["scope"] == "read_books" %}
+
+                            <span class="status-badge info">
+                                📚 Read Books
+                            </span>
+
+                            {% elif k["scope"] == "read_orders" %}
+
+                            <span class="status-badge warning">
+                                📦 Read Orders
+                            </span>
+
+                            {% else %}
+
+                            <span class="status-badge">
+                                {{ k["scope"] }}
+                            </span>
+
+                            {% endif %}
+
+                        </td>
+
+
+                        <!-- CREATED -->
+                        <td>
+                            {{ k["created_at"] }}
+                        </td>
+
+
+                        <!-- DELETE -->
+                        <td>
+
+                            <form
+                                method="POST"
+                                action="{{ url_for(
+                                    'advanced.delete_api_key',
+                                    key_id=k['id']
+                                ) }}"
+                                onsubmit="return confirm(
+                                    'Delete this API key? This action cannot be undone.'
+                                );"
+                            >
+
+                                <input
+                                    type="hidden"
+                                    name="csrf_token"
+                                    value="{{ csrf_token() }}"
+                                >
+
+                                <button
+                                    type="submit"
+                                    class="danger-button"
+                                >
+                                    Delete
+                                </button>
+
+                            </form>
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+
+        {% else %}
+
+        <!-- =================================================
+             EMPTY STATE
+        ================================================== -->
+        <div class="empty-state">
+
+            <span>🔑</span>
+
+            <strong>No API Keys</strong>
+
+            <p>
+                You have not created any API keys yet.
+                Create one using the form above.
+            </p>
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+
+    <!-- =====================================================
+         API ACCESS INFORMATION
+    ====================================================== -->
+    <div class="card">
+
+        <h2>🛡️ API Key Security</h2>
+
+        
+
+    </div>
+
+
+    <!-- =====================================================
+         BACK
+    ====================================================== -->
+    <div class="page-actions no-print">
+
+        <a
+            href="{{ url_for('admin.admin_dashboard') }}"
+            class="button"
+        >
+            ← Back to Admin Dashboard
+        </a>
+
+    </div>
+
+</div>
+
+{% endblock %}
